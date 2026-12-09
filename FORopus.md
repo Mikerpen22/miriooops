@@ -140,9 +140,10 @@ has been ignoring all of them. `hugo config | grep -i canonify` returned
 nothing. The fix moved them above the table and dropped `canonifyURLs`, which
 would have rewritten every relative link to the production domain and broken
 local and preview builds. Before shipping it, the site was built twice, before
-and after, and the outputs diffed: the only change was a `<copyright>` line in
-the RSS feeds. The general lesson: after editing a config, ask the tool what
-it resolved (`hugo config`), and diff what it builds, not the file.
+and after, and the outputs diffed: byte for byte the same. The settings now
+apply (`hugo config` lists them), and nothing a reader sees changed. The
+general lesson: after editing a config, ask the tool what it resolved
+(`hugo config`), and diff what it builds, not the file.
 
 **`:first-of-type` counts element types, not classes.** `.icon-button:first-of-type`
 matched the theme toggle (the first `<button>`), not the GitHub link (the
@@ -242,3 +243,18 @@ production build into a scratch directory (`-d`) when a dev server is up.
 **`pagereveal` says how you arrived.** Its `event.viewTransition` is set when
 the page came in through a view transition. The first-load stagger checks
 this so it never plays on top of the page transition.
+
+### Catching up with main
+
+When the branch was ready to ship, `origin/main` turned out to hold two newer
+commits that the local `main` had never pulled: a new post, and a round of
+fixes to the old design. The redesign was rebased onto it. Every conflict was
+a file the redesign rewrote, so the rebase kept the redesign's version, and a
+separate commit carried the old design's fixes across into the new theme:
+date sorting, a skip link, an `h1` on the home page, `aria-pressed` on the
+theme toggle, storage access that survives blocked site data, a scroll region
+for wide tables, and a copy button that selects the code when the clipboard
+is refused. The back-to-top button, scroll reveal and rotating intro were not
+carried over, because the redesign removed them on purpose. One real
+disagreement: `main` switched page transitions off under reduced motion,
+while this theme keeps a plain fade. The fade stayed.
