@@ -32,8 +32,9 @@
 {{/* Theme detection (anti-FOUC) */}}
 <script>
 (function(){
-  var t = localStorage.getItem('theme');
-  if (!t) t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  var t;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
   // A page that arrives through a view transition already animated in; skip the first-load rise.
   window.addEventListener('pagereveal', function(e){

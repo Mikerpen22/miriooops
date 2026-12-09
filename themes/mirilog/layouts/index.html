@@ -1,9 +1,9 @@
 {{ define "main" }}
 
 {{ with .Site.Params.bio }}
-<p class="intro">{{ . | markdownify }}</p>
+<h1 class="intro">{{ . | markdownify }}</h1>
 {{ end }}
 
-{{ partial "post-list.html" (where .Site.RegularPages "Section" "posts") }}
+{{ partial "post-list.html" (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
 
 {{ end }}

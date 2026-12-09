@@ -71,7 +71,31 @@ pre {
   line-height: 1.1;
 }
 
+/* Off screen until focused, so keyboard users can jump past the header. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--gutter);
+  z-index: 20;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* The skip link's target is a landing point, not a control, so no ring. */
+.site-content:focus {
+  outline: none;
+}
+
 @media print {
+  .skip-link,
   .site-header,
   .site-footer,
   .toc,

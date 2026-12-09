@@ -4,8 +4,9 @@
   {{ partial "head.html" . }}
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   {{ partial "header.html" . }}
-  <main class="site-content wrap">
+  <main class="site-content wrap" id="main-content" tabindex="-1">
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
@@ -18,11 +19,16 @@
     var toggle = document.querySelector('.theme-toggle');
     var latestSwitch;
     if (toggle) {
+      function syncPressed() {
+        toggle.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
+      }
+      syncPressed();
       toggle.addEventListener('click', function(){
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         function apply() {
           root.setAttribute('data-theme', next);
-          localStorage.setItem('theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          syncPressed();
         }
         if (!document.startViewTransition || reduceMotion.matches) return apply();
 
@@ -54,6 +60,17 @@
         });
     }
 
+    // Wide tables scroll inside their own region instead of widening the page.
+    document.querySelectorAll('.post-content table').forEach(function(table, index) {
+      var wrap = document.createElement('div');
+      wrap.className = 'table-scroll';
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', 'Table ' + (index + 1) + ', scroll horizontally if needed');
+      wrap.setAttribute('tabindex', '0');
+      table.before(wrap);
+      wrap.appendChild(table);
+    });
+
     document.querySelectorAll('.post-content pre').forEach(function(pre) {
       var block = pre.closest('.highlight') || pre;
       var wrap = document.createElement('div');
@@ -67,16 +84,27 @@
       var label = document.createElement('span');
       label.textContent = 'copy';
       btn.appendChild(label);
+      btn.setAttribute('aria-live', 'polite');
+      function report(text) {
+        if (label.textContent !== text) swapLabel(label, text);
+        btn.setAttribute('data-copied', '');
+        clearTimeout(btn.resetTimer);
+        btn.resetTimer = setTimeout(function() {
+          swapLabel(label, 'copy');
+          btn.removeAttribute('data-copied');
+        }, 1500);
+      }
+      // Without clipboard access (insecure origin, denied permission), select the code to copy by hand.
+      function selectCode() {
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        report('selected');
+      }
       btn.addEventListener('click', function() {
-        navigator.clipboard.writeText(pre.textContent).then(function() {
-          if (!btn.hasAttribute('data-copied')) swapLabel(label, 'copied');
-          btn.setAttribute('data-copied', '');
-          clearTimeout(btn.resetTimer);
-          btn.resetTimer = setTimeout(function() {
-            swapLabel(label, 'copy');
-            btn.removeAttribute('data-copied');
-          }, 1500);
-        });
+        if (!navigator.clipboard) return selectCode();
+        navigator.clipboard.writeText(pre.textContent).then(function() { report('copied'); }, selectCode);
       });
       wrap.appendChild(btn);
     });

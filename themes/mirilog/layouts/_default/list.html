@@ -2,7 +2,7 @@
 
 <h1 class="page-title">{{ .Title }}</h1>
 
-{{ partial "post-list.html" .Paginator.Pages }}
+{{ partial "post-list.html" (.Paginate .Pages.ByDate.Reverse).Pages }}
 
 {{ template "_internal/pagination.html" . }}
 
