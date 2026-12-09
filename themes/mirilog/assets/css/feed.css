@@ -3,7 +3,7 @@
   margin: var(--space-7) 0 var(--space-8);
   color: var(--text-2);
   font-size: var(--fs-lead);
-  font-weight: 500;
+  font-weight: var(--weight-text);
   line-height: 1.3;
   text-wrap: pretty;
 }
@@ -11,7 +11,7 @@
 .intro strong {
   display: block;
   color: var(--text);
-  font-weight: 800;
+  font-weight: var(--weight-heading);
 }
 
 .post-list {
@@ -35,7 +35,7 @@
 .post-item-title {
   margin: 0;
   font-size: var(--fs-h2);
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   line-height: 1.25;
   text-wrap: pretty;
 }
@@ -99,7 +99,7 @@
 }
 
 .tag-count {
-  margin-left: 6px;
+  margin-left: var(--space-2);
   color: var(--text-2);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;

@@ -43,6 +43,8 @@
 })();
 </script>
 
+<link rel="preload" href="{{ "fonts/geist.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+
 {{/* CSS via Hugo Pipes */}}
 {{ $sheets := slice }}
 {{ range slice "tokens" "base" "chrome" "feed" "prose" "motion" }}
