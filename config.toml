@@ -3,10 +3,6 @@ title = "MiriLog"
 languageCode = "en-us"
 theme = "mirilog"
 capitalizeListTitles = false
-
-[pagination]
-  pagerSize = 20
-
 rssLimit = 20
 copyright = "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License."
 
@@ -19,11 +15,15 @@ publishDir = "public"
 buildDrafts = false
 buildFuture = false
 buildExpired = false
-canonifyURLs = true
 
 enableRobotsTXT = true
 enableGitInfo = false
 enableEmoji = true
+
+# Top-level keys must stay above the first [table]: TOML files every key after
+# a table header into that table, where Hugo silently ignores it.
+[pagination]
+  pagerSize = 20
 
 [permalinks]
   posts = "/posts/:year/:month/:title/"
