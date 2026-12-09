@@ -5,7 +5,7 @@
 .post-title {
   margin: 0;
   font-size: var(--fs-title);
-  font-weight: 800;
+  font-weight: var(--weight-heading);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -37,29 +37,29 @@
 }
 
 .post-content p {
-  margin: 0 0 1.25em;
+  margin: 0 0 var(--flow);
 }
 
 .post-content h2,
 .post-content h3,
 .post-content h4 {
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   line-height: 1.3;
   text-wrap: balance;
 }
 
 .post-content h2 {
-  margin: 2.2em 0 0.6em;
+  margin: 2em 0 0.5em;
   font-size: var(--fs-h2);
 }
 
 .post-content h3 {
-  margin: 1.9em 0 0.5em;
+  margin: 1.75em 0 0.5em;
   font-size: var(--fs-h3);
 }
 
 .post-content h4 {
-  margin: 1.6em 0 0.4em;
+  margin: 1.5em 0 0.5em;
   font-size: var(--fs-body);
 }
 
@@ -70,12 +70,12 @@
 }
 
 .post-content strong {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .post-content ul,
 .post-content ol {
-  margin: 0 0 1.25em;
+  margin: 0 0 var(--flow);
   padding-left: 1.4em;
 }
 
@@ -96,7 +96,7 @@
 }
 
 .post-content blockquote {
-  margin: 1.5em 0;
+  margin: var(--flow) 0;
   padding-left: 1.25em;
   color: var(--text-2);
 }
@@ -107,28 +107,28 @@
 
 .post-content hr {
   height: 1px;
-  margin: 3em 0;
+  margin: calc(2 * var(--flow)) 0;
   border: 0;
   background: var(--line);
 }
 
 .post-content img {
   display: block;
-  margin: 2em auto;
+  margin: var(--flow) auto;
   border-radius: var(--radius);
 }
 
 /* ── Code ────────────────────────────────────── */
 .post-content code {
   padding: 0.15em 0.35em;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
   font-size: 0.875em;
 }
 
 .post-content pre {
-  margin: 1.5em 0;
-  padding: var(--space-3) 20px;
+  margin: var(--flow) 0;
+  padding: var(--space-3) var(--space-4);
   overflow-x: auto;
   border-radius: var(--radius);
   background: var(--fill);
@@ -144,7 +144,7 @@
 
 .code-block {
   position: relative;
-  margin: 1.5em 0;
+  margin: var(--flow) 0;
 }
 
 .code-block pre {
@@ -158,7 +158,7 @@
   min-width: 5em;
   padding: 2px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-2);
   font-size: var(--fs-small);
@@ -219,17 +219,24 @@
 .chroma .gh,
 .chroma .gu,
 .chroma .gs {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 /* ── Tables ──────────────────────────────────── */
+/* The scroll wrapper owns the margin: overflow stops the table's own margin
+   collapsing with the paragraph above, which doubled the gap. */
 .table-scroll {
+  margin: var(--flow) 0;
   overflow-x: auto;
+}
+
+.post-content .table-scroll table {
+  margin: 0;
 }
 
 .post-content table {
   width: 100%;
-  margin: 1.5em 0;
+  margin: var(--flow) 0;
   border-collapse: collapse;
   font-size: var(--fs-meta);
   font-variant-numeric: tabular-nums;
@@ -238,7 +245,7 @@
 
 .post-content th,
 .post-content td {
-  padding: 10px 16px 10px 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -251,7 +258,7 @@
 
 .post-content th {
   color: var(--text-2);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .post-content tr:last-child td {
@@ -302,7 +309,7 @@
     left: calc(50% + var(--measure) / 2 + var(--space-6));
     width: 200px;
     max-height: calc(100dvh - 200px);
-    padding-left: 14px;
+    padding-left: var(--space-3);
     overflow-y: auto;
     font-size: var(--fs-small);
     line-height: 1.4;
@@ -316,12 +323,12 @@
   }
 
   .toc ul ul {
-    padding-left: 12px;
+    padding-left: var(--space-3);
   }
 
   .toc a {
     display: block;
-    padding: 4px 0;
+    padding: var(--space-1) 0;
     color: var(--text-2);
     text-decoration: none;
     transition: color 200ms ease;
@@ -355,6 +362,6 @@
 }
 
 .post-content :target {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   animation: target-flash 1.6s var(--ease-out);
 }

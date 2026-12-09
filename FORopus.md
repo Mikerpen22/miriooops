@@ -115,9 +115,10 @@ is none, it strips `<h1>`–`<h6>` from `.Summary` before flattening it to text,
 so the excerpt starts at the first real sentence. A CSS line clamp keeps it to
 two lines.
 
-**System sans for reading, not serif.** We rendered a New York serif variant
+**Sans for reading, not serif.** We rendered a New York serif variant
 on the Kimi K3 post. Its old-style figures made "K3", "GPT-5.6" and "$0.32"
-bounce off the baseline, and this blog is full of numbers. Sans won.
+bounce off the baseline, and this blog is full of numbers. Sans won. (The
+system sans later gave way to Geist; see the third pass below.)
 
 ## Lessons learned
 
@@ -258,3 +259,47 @@ is refused. The back-to-top button, scroll reveal and rotating intro were not
 carried over, because the redesign removed them on purpose. One real
 disagreement: `main` switched page transitions off under reduced motion,
 while this theme keeps a plain fade. The fade stayed.
+
+## Third pass: one typeface, one rhythm
+
+The brief: "better fonts, consistent margin, border radius, font weights".
+The audit found five weights (400–800), five radii (4, 5, 6, 10px, plus pill
+and circle), and block gaps in posts that ranged from 1.25em to 3em with no
+pattern.
+
+**Geist over the system stack.** We rendered the site three ways (system, Inter
++ JetBrains Mono, Geist + Geist Mono) and compared screenshots. On a Mac,
+Inter was nearly invisible: it is a close cousin of SF Pro, so it would only
+have helped Windows and Android readers. Geist changed the voice on every
+device, its mono belongs to the same family, and the pair is the lightest at
+52 KB. Both files are the latin subset, self-hosted in
+`themes/mirilog/static/fonts/` with the OFL licence beside them, so no
+third-party CDN sees your readers. Arrows and anything outside latin fall back
+per glyph to the system font that is still in each stack. The sans file is
+preloaded; the mono loads only on pages that have code.
+
+**Everything else became a token.** Three weights (`--weight-text`,
+`--weight-strong`, `--weight-heading`), two radii (`--radius-sm` 6px for
+inline code, the copy button and focus rings; `--radius` 12px for code blocks
+and images), and one block gap, `--flow` (1.5em), shared by paragraphs,
+lists, quotes, code, tables and images. Headings all take 0.5em below.
+Odd pixel values (20px code padding, 10px table cells, 14px and 12px TOC
+indents) moved onto the 4/8px spacing scale. The nav link padding stayed at
+6px 12px on purpose: it makes the pill exactly as tall as the 36px icon
+buttons beside it.
+
+### Lessons from the type pass
+
+**`overflow` stops margins collapsing.** Tables sit inside a `.table-scroll`
+wrapper so wide ones scroll on their own. That wrapper has `overflow-x: auto`,
+which makes a new block formatting context, so the table's top margin no
+longer collapsed with the paragraph's bottom margin: the gap above every table
+was the two added together. Only the screenshot showed it. The wrapper now
+owns the margin and the table inside has none, the same arrangement the copy
+button's `.code-block` already used for `pre`.
+
+**Equal specificity means the later rule wins.** The first fix,
+`.table-scroll table { margin: 0 }`, did nothing, because
+`.post-content table` has the same specificity and comes later in the file.
+Reading the computed margin in the browser (22.5px, not 0) found it in one step.
+
