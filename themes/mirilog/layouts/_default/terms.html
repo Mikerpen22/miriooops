@@ -1,14 +1,11 @@
 {{ define "main" }}
 
-<h1 class="section-label">~/tags</h1>
+<h1 class="page-title">{{ .Title }}</h1>
 
-<div class="tags-grid">
+<ul class="tag-list">
   {{ range .Data.Terms.ByCount }}
-  <a href="{{ .Page.Permalink }}" class="tag-card">
-    <span class="tag-card-name">#{{ .Page.Title }}</span>
-    <span class="tag-card-count">{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</span>
-  </a>
+  <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a><span class="tag-count">{{ .Count }}</span></li>
   {{ end }}
-</div>
+</ul>
 
 {{ end }}

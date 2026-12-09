@@ -1,11 +1,8 @@
 {{ define "main" }}
 
-<h1 class="section-label">~/{{ .Title | lower }}</h1>
+<h1 class="page-title">{{ .Title }}</h1>
 
-{{ $paginator := .Paginate .Pages.ByDate.Reverse }}
-{{ range $paginator.Pages }}
-{{ partial "post-card.html" (dict "page" . "featured" false) }}
-{{ end }}
+{{ partial "post-list.html" .Paginator.Pages }}
 
 {{ template "_internal/pagination.html" . }}
 

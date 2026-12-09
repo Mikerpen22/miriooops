@@ -1,75 +1,9 @@
 {{ define "main" }}
 
-{{ $interests := .Site.Params.introInterests }}
-{{ $lead := .Site.Params.introLead }}
-{{ if and $lead $interests }}
-<div class="intro">
-  <p>
-    {{ $lead | markdownify }}
-    <span class="intro-cycle" data-cycle="{{ $interests | jsonify }}">
-      {{ range $interests }}<span class="intro-cycle-sizer" aria-hidden="true">{{ . }}</span>{{ end }}
-      <span class="intro-cycle-text">{{ index $interests 0 }}</span>
-    </span>
-  </p>
-</div>
-{{ else }}
-  {{ with .Site.Params.bio }}
-<div class="intro">
-  <p>{{ . | markdownify }}</p>
-</div>
-  {{ end }}
+{{ with .Site.Params.bio }}
+<p class="intro">{{ . | markdownify }}</p>
 {{ end }}
 
-<h1 class="section-label">~/posts</h1>
-
-{{ $posts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
-{{ range $i, $post := $posts }}
-{{ partial "post-card.html" (dict "page" $post "featured" (eq $i 0)) }}
-{{ end }}
-
-<script>
-  (function () {
-    var el = document.querySelector('.intro-cycle');
-    if (!el) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    var text = el.querySelector('.intro-cycle-text');
-    if (!text) return;
-    var phrases;
-    try { phrases = JSON.parse(el.getAttribute('data-cycle')); }
-    catch (e) { return; }
-    if (!Array.isArray(phrases) || phrases.length < 2) return;
-
-    // Visit [1], [2], …, then settle back on [0] — crawlers already saw [0].
-    var order = [];
-    for (var i = 1; i < phrases.length; i++) order.push(i);
-    order.push(0);
-
-    var HOLD = 1600, step = 0;
-    var FADE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 250;
-
-    function tick() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        text.textContent = phrases[0];
-        text.classList.remove('is-swapping');
-        return;
-      }
-      text.classList.add('is-swapping');
-      setTimeout(function () {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          text.textContent = phrases[0];
-          text.classList.remove('is-swapping');
-          return;
-        }
-        text.textContent = phrases[order[step]];
-        text.classList.remove('is-swapping');
-        step++;
-        if (step < order.length) setTimeout(tick, HOLD);
-      }, FADE);
-    }
-
-    setTimeout(tick, 900); // let the page settle before the first swap
-  })();
-</script>
+{{ partial "post-list.html" (where .Site.RegularPages "Section" "posts") }}
 
 {{ end }}

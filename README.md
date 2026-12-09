@@ -7,7 +7,7 @@ Personal blog by Michael Shih — physicist turned engineer.
 ## Stack
 
 - [Hugo](https://gohugo.io/) static site generator
-- Custom `mirilog` theme (Geist + JetBrains Mono, Ubuntu orange accent)
+- Custom `mirilog` theme (system fonts, Ubuntu orange accent)
 - Deployed on [Netlify](https://netlify.com/)
 
 ## Local development
@@ -28,16 +28,17 @@ hugo new posts/my-post-title.md
 
 ## Theme
 
-The `mirilog` theme is a custom terminal-minimal theme built for this blog. It supports:
+The `mirilog` theme is a custom minimal theme built for this blog. It supports:
 
-- Light/dark mode via `prefers-color-scheme`
+- Light/dark mode via `prefers-color-scheme`, with a manual toggle
 - GitHub Flavored Markdown (tables, task lists, strikethrough, footnotes)
-- Tag taxonomy with tinted pill components
-- Table of contents sidebar with scroll spy and progress bar
-- Syntax highlighting (Dracula theme)
-- Staggered entrance animations
-- Responsive layout with fluid spacing
+- Tag pages at `/tags/` and `/tags/{name}/`
+- Table of contents sidebar with scroll spy on wide screens
+- Monochrome syntax highlighting that follows the color scheme. Fences need a language (```` ```bash ````) to be highlighted; untagged fences render as plain text
+- Copy button on code blocks
 - RSS feed + [llms.txt](https://llmstxt.org/) output
+
+Post lists show the post's `description` front matter under the title, falling back to its opening paragraph.
 
 ## Writing a new post
 
@@ -65,7 +66,8 @@ tags: [kubernetes, networking]
 | `title` | Yes | Displayed as the post title and in the browser tab |
 | `date` | Yes | ISO format (`YYYY-MM-DD`). Controls sort order on the home page |
 | `draft` | Yes | Set to `true` while writing, `false` to publish |
-| `tags` | No | Array of lowercase tags. Each tag gets a pill and its own `/tags/{name}/` page |
+| `tags` | No | Array of lowercase tags. Each tag links from the post header to its own `/tags/{name}/` page |
+| `description` | No | One or two sentences. Shown under the title in post lists (instead of the opening paragraph) and used for search and social previews |
 
 ### 3. Write content
 

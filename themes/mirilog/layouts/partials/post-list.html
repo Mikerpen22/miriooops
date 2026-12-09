@@ -1,0 +1,11 @@
+<ul class="post-list">
+  {{ range $i, $p := . }}{{ with $p }}
+  <li class="post-item" style="--i: {{ $i }}">
+    <h2 class="post-item-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    {{/* Auto-summaries glue a leading heading onto the next paragraph, so drop headings first. */}}
+    {{ $excerpt := or .Description (.Summary | replaceRE `(?s)<h[1-6][^>]*>.*?</h[1-6]>` "" | plainify | htmlUnescape | strings.TrimSpace) }}
+    {{ with $excerpt }}<p class="post-item-desc">{{ . }}</p>{{ end }}
+    <p class="post-item-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time> &middot; {{ .ReadingTime }} min read</p>
+  </li>
+  {{ end }}{{ end }}
+</ul>

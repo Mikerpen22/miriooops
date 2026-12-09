@@ -1,5 +1,7 @@
 # FORfable.md — MiriLog, as seen from the glass pass
 
+> Styling notes below are superseded by `FORopus.md` (December 2026 redesign).
+
 This is a companion to `FORcodex.md`, which already covers the Hugo
 architecture, the content workflow, and the deploy path. Read that one first.
 This file covers what changed when the theme gained a material system and
