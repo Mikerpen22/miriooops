@@ -2,6 +2,7 @@ baseURL = "https://mirilog.netlify.app/"
 title = "MiriLog"
 languageCode = "en-us"
 theme = "mirilog"
+capitalizeListTitles = false
 
 [pagination]
   pagerSize = 20
@@ -35,18 +36,9 @@ enableEmoji = true
 
 [params]
   description = "thoughts on systems, ml, and how things work under the hood"
-  bio = "**physicist turned engineer.** interested in systems, ml, and how things work under the hood."
+  bio = "**physicist turned engineer.** interested in artificial intelligence, agent harness, and writing."
   siteName = "Michael Shih"
   author = "Michael Shih"
-
-  # Homepage intro. `introLead` is static; `introInterests` cycles once on load
-  # and settles on the first entry (which is also what crawlers see in HTML).
-  introLead = "**physicist turned engineer.** interested in"
-  introInterests = [
-    "artificial intelligence, agent harness, and writing.",
-    "building an agent harness that does real work.",
-    "writing to find out what I think.",
-  ]
 
 # ── Markdown (Goldmark + GFM) ──────────────────
 [markup]
@@ -63,10 +55,9 @@ enableEmoji = true
     [markup.goldmark.renderer]
       unsafe = false
   [markup.highlight]
-    style = "dracula"
-    noClasses = true
+    noClasses = false
     lineNos = false
-    guessSyntax = true
+    guessSyntax = false
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 4
@@ -75,17 +66,17 @@ enableEmoji = true
   [[menu.main]]
     identifier = "posts"
     name = "Posts"
-    url = "/posts/"
+    pageRef = "/posts"
     weight = 1
   [[menu.main]]
     identifier = "tags"
     name = "Tags"
-    url = "/tags/"
+    pageRef = "/tags"
     weight = 2
   [[menu.main]]
     identifier = "about"
     name = "About"
-    url = "/about/"
+    pageRef = "/about"
     weight = 3
 
 # ── Custom output formats for llms.txt ────────

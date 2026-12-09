@@ -29,28 +29,28 @@
 <meta name="twitter:description" content="{{ $desc }}">
 {{ with $img }}<meta name="twitter:image" content="{{ . | absURL }}">{{ end }}
 
-{{/* Fonts */}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-
 {{/* Theme detection (anti-FOUC) */}}
 <script>
 (function(){
-  var t;
-  try { t = localStorage.getItem('theme'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') t = null;
+  var t = localStorage.getItem('theme');
   if (!t) t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
+  // A page that arrives through a view transition already animated in; skip the first-load rise.
+  window.addEventListener('pagereveal', function(e){
+    if (e.viewTransition) document.documentElement.classList.add('vt-nav');
+  });
 })();
 </script>
 
 {{/* CSS via Hugo Pipes */}}
-{{ $sheets := slice (resources.Get "css/tokens.css") (resources.Get "css/surfaces.css") (resources.Get "css/motion.css") (resources.Get "css/main.css") }}
+{{ $sheets := slice }}
+{{ range slice "tokens" "base" "chrome" "feed" "prose" "motion" }}
+  {{ $sheets = $sheets | append (resources.Get (printf "css/%s.css" .)) }}
+{{ end }}
 {{ $css := $sheets | resources.Concat "css/site.css" | resources.Minify | resources.Fingerprint }}
 <link rel="stylesheet" href="{{ $css.Permalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 {{/* Inline: Hugo's CSS minifier strips the @view-transition at-rule from bundled files */}}
-<style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+<style>@view-transition { navigation: auto; }</style>
 
 {{/* RSS */}}
 {{ range .AlternativeOutputFormats }}

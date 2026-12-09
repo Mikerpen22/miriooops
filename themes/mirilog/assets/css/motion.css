@@ -1,23 +1,147 @@
-/* Motion uses shared timings and never changes header geometry. */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.site-header, .post-header, .not-found { animation: fadeIn var(--dur-slow) var(--ease-out) both; }
-.intro { animation: fadeIn var(--dur-slow) var(--ease-out) 80ms both; }
-.section-label, .post-content { animation: fadeIn var(--dur-slow) var(--ease-out) 120ms both; }
-.site-header {
-  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
-  view-transition-name: site-header;
+/* The @view-transition opt-in lives inline in partials/head.html:
+   the minifier drops unknown at-rules from bundled CSS. */
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
 }
-.post-card, .tag-card {
-  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
-  transition-delay: 0ms, 0ms, var(--reveal-delay, 0ms);
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
-.reveal-pending { opacity: 0; }
-/* Navigation opt-in lives inline because Hugo's minifier strips the at-rule. */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-base); animation-timing-function: var(--ease-out); }
-html:active-view-transition .intro, html:active-view-transition .section-label,
-html:active-view-transition .post-header, html:active-view-transition .post-content { animation: none; }
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ── Between pages ───────────────────────────── */
+/* The old page leaves fast, the new one rises in; the header (its own group)
+   stays put, and the nav pill springs to the new section. */
+::view-transition-old(root) {
+  animation: 120ms ease-out both page-out;
+}
+
+::view-transition-new(root) {
+  animation: 320ms var(--ease-out) both rise-in;
+}
+
+::view-transition-group(site-header) {
+  animation-duration: 200ms;
+}
+
+/* In flight the pill paints above the header snapshot; blending keeps the
+   link labels readable through it instead of covered by it. */
+::view-transition-group(nav-pill) {
+  animation-duration: var(--spring-time);
+  animation-timing-function: var(--spring);
+  mix-blend-mode: darken;
+}
+
+:root[data-theme="dark"]::view-transition-group(nav-pill) {
+  mix-blend-mode: lighten;
+}
+
+/* Theme switch: the new theme is revealed in a circle from the toggle (the
+   clip-path animation runs from baseof.html). Everything joins one snapshot. */
+.theme-switching .site-header,
+.theme-switching .nav-pill {
+  view-transition-name: none;
+}
+
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ── First load ──────────────────────────────── */
+/* Skipped when a page transition already animated the arrival (.vt-nav is
+   set by the pagereveal listener in head.html). */
+html:not(.vt-nav) :is(.intro, .page-title, .post-header, .post-content, .tag-list) {
+  animation: 500ms var(--ease-out) backwards rise-in;
+}
+
+html:not(.vt-nav) .post-item {
+  animation: 500ms var(--ease-out) backwards rise-in;
+  animation-delay: calc(80ms + min(var(--i, 0), 8) * 50ms);
+}
+
+html:not(.vt-nav) .post-content {
+  animation-delay: 80ms;
+}
+
+/* ── Reading progress ────────────────────────── */
+.read-progress {
+  display: none;
+}
+
+/* Both keyframes are explicit and the resting scale is 0, so a post too short
+   to scroll (an inactive timeline) shows no bar rather than a full one. */
+@supports (animation-timeline: scroll()) {
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .read-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 11;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Reduced motion keeps fades and the scroll-linked progress (it only moves
+   when the reader scrolls) and drops travel, springs and staggers. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .reveal-pending, .intro-cycle-text.is-swapping { opacity: 1; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html:not(.vt-nav) :is(.intro, .page-title, .post-header, .post-content, .tag-list, .post-item) {
+    animation: none;
+  }
+
+  .icon-button:active,
+  .code-copy:active,
+  .post-item:active {
+    transform: none;
+  }
+
+  .bar-start > *,
+  .theme-toggle svg,
+  .toc-indicator {
+    transition-property: opacity;
+  }
+
+  .site-header[data-docked] .site-name,
+  .bar-title {
+    transform: none;
+  }
+
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: fade-in;
+  }
 }

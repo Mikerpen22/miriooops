@@ -1,87 +1,102 @@
 {{ define "main" }}
 
+{{ $isPost := eq .Section "posts" }}
+{{ if $isPost }}<div class="read-progress" aria-hidden="true"></div>{{ end }}
+
 <article class="post">
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
-    {{ if eq .Section "posts" }}
-    <div class="post-meta">
+    {{ if $isPost }}
+    <p class="post-meta">
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-      <span class="meta-sep">&middot;</span>
-      <span>{{ .ReadingTime }} min read</span>
+      &middot; {{ .ReadingTime }} min read
       {{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}
-      <span class="meta-sep">&middot;</span>
-      <span class="meta-updated">updated {{ .Lastmod.Format "2006-01-02" }}</span>
+      &middot; updated {{ .Lastmod.Format "2006-01-02" }}
       {{ end }}
-      {{ with .Params.tags }}
-      <span class="meta-tags">{{ range $i, $t := . }}{{ if $i }} {{ end }}#{{ $t }}{{ end }}</span>
+      {{ with .GetTerms "tags" }}
+      &middot; {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}
       {{ end }}
-    </div>
+    </p>
     {{ end }}
   </header>
 
-  {{/* Table of Contents — only render if there are headings */}}
   {{ $toc := .TableOfContents }}
-  {{ if and $toc (gt (len $toc) 100) }}
-  <aside class="toc-sidebar" id="toc">
-    <div class="toc-progress" aria-hidden="true"></div>
-    <nav class="toc-nav" aria-label="On this page">
-      <p class="toc-title">on this page</p>
-      {{ $toc }}
-    </nav>
-  </aside>
+  {{ $hasToc := gt (len $toc) 100 }}
+  {{ if $hasToc }}
+  <aside class="toc" aria-label="On this page">{{ $toc }}</aside>
   {{ end }}
 
   <div class="post-content">
     {{ .Content }}
   </div>
-
-  <footer class="post-footer">
-    {{ with .Params.tags }}
-    <div class="post-tags">
-      {{ range . }}
-      <a href="{{ "tags/" | absURL }}{{ . | urlize }}/" class="tag">{{ . }}</a>
-      {{ end }}
-    </div>
-    {{ end }}
-    <a href="{{ "posts/" | absURL }}" class="back-link">&larr; cd ~/posts</a>
-  </footer>
 </article>
 
-{{ if and $toc (gt (len $toc) 100) }}
+{{ if $isPost }}
 <script>
 (function() {
-  // Scroll spy — highlight active heading in TOC
+  var header = document.querySelector('.site-header');
+  var title = document.querySelector('.post-title');
+  var barTitle = header.querySelector('.bar-title');
+  var siteName = header.querySelector('.site-name');
+  var barHeight = header.querySelector('.bar').offsetHeight;
+
+  new IntersectionObserver(function(entries) {
+    var docked = !entries[entries.length - 1].isIntersecting;
+    header.toggleAttribute('data-undocked', !docked && header.hasAttribute('data-docked'));
+    header.toggleAttribute('data-docked', docked);
+    barTitle.inert = !docked;
+    siteName.inert = docked;
+  }, { rootMargin: '-' + barHeight + 'px 0px 0px 0px' }).observe(title);
+
+  // The button goes inert once undocked, so hand focus to the name that replaces it.
+  barTitle.addEventListener('click', function() {
+    siteName.inert = false;
+    siteName.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  });
+})();
+</script>
+{{ end }}
+
+{{ if $hasToc }}
+<script>
+(function() {
+  var toc = document.querySelector('.toc');
   var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id], .post-content h4[id]');
-  var tocLinks = document.querySelectorAll('.toc-nav a');
-  if (!headings.length || !tocLinks.length) return;
+  var links = toc.querySelectorAll('a');
+  if (!headings.length || !links.length) return;
 
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        var id = entry.target.getAttribute('id');
-        tocLinks.forEach(function(a) { a.classList.remove('active'); });
-        var link = document.querySelector('.toc-nav a[href="#' + id + '"]');
-        if (link) link.classList.add('active');
-      }
+  var indicator = document.createElement('span');
+  indicator.className = 'toc-indicator';
+  toc.appendChild(indicator);
+
+  // Measured on scroll, not by an IntersectionObserver: an observer only fires when a heading
+  // crosses the line, so jumps and upward scrolling left the wrong section marked.
+  var active, queued;
+  function update() {
+    queued = false;
+    var line = innerHeight / 4, current = null;
+    headings.forEach(function(h) { if (h.getBoundingClientRect().top <= line) current = h; });
+    // A short last section can never reach the line, so the bottom of the page counts as it.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = headings[headings.length - 1];
+    var href = current && '#' + current.id;
+    if (href === active) return;
+    active = href;
+    indicator.style.opacity = current ? 1 : 0;
+    links.forEach(function(a) {
+      if (a.getAttribute('href') !== href) return a.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      indicator.style.transform = 'translateY(' + a.offsetTop + 'px)';
+      indicator.style.height = a.offsetHeight + 'px';
     });
-  }, { rootMargin: '0px 0px -75% 0px' });
-
-  headings.forEach(function(h) { observer.observe(h); });
-
-  // Reading progress bar
-  var content = document.querySelector('.post-content');
-  var toc = document.getElementById('toc');
-  if (!content || !toc) return;
-
-  function updateProgress() {
-    var rect = content.getBoundingClientRect();
-    var total = rect.height - window.innerHeight;
-    var progress = total > 0 ? Math.max(0, Math.min(1, -rect.top / total)) : 0;
-    toc.style.setProperty('--progress', progress);
   }
-
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
+  function schedule() {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  // Link positions change when the TOC appears or rewraps, so measure again.
+  addEventListener('resize', function() { active = undefined; schedule(); });
+  update();
 })();
 </script>
 {{ end }}

@@ -1,5 +1,7 @@
 # MiriLog, Explained for the Next Engineer
 
+> Styling notes below are superseded by `FORopus.md` (December 2026 redesign).
+
 MiriLog is Michael Shih's personal technical blog. It is intentionally small: Markdown files go in, Hugo turns them into static HTML, and Netlify publishes the result. There is no database, application server, client-side framework, or content-management system. That simplicity is a feature. A blog post should remain readable in a text editor even if every other part of the site disappears.
 
 The site's personality is closer to a well-kept engineering notebook than a publication. The visual language borrows the useful parts of a terminal—monospace metadata, compact navigation, ISO dates—without turning the page into a fake command prompt. The writing should follow the same rule: technical and precise, but written for a person rather than for a search engine or an analyst template.

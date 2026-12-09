@@ -1,0 +1,231 @@
+/* Scroll-edge material: content blurs as it slides under the bar, and the
+   blur fades out over the bottom --space-3, so the bar needs no border or
+   shadow. The material sits on the header itself (not a child) because the
+   header carries a view-transition-name, which would cut a child's blur off
+   from the page. The negative margin keeps the fade zone out of the flow. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: calc(-1 * var(--space-3));
+  padding-bottom: var(--space-3);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-3)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-3)), transparent);
+  pointer-events: none;
+  view-transition-name: site-header;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The name never shrinks under its own text; when name and nav cannot share
+   a row (narrow phones, large text), the nav wraps to a second row. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--header-height);
+  padding-block: var(--space-2);
+  pointer-events: auto;
+}
+
+/* Site name and docked post title share one slot. The outgoing label leaves
+   upward first, then the incoming one rises in, so they never overlap. The
+   title is size-contained so its length never widens the slot or wraps the
+   nav; it takes whatever room the row has and ellipsizes. */
+.bar-start {
+  display: grid;
+  flex: 1 1 0%;
+}
+
+.bar-start > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms ease,
+    transform 250ms var(--ease-out);
+  transition-delay: 120ms;
+}
+
+.site-name {
+  justify-self: start;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bar-title {
+  contain: inline-size;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(60%);
+}
+
+.site-header[data-docked] .site-name {
+  opacity: 0;
+  transform: translateY(-60%);
+  transition-delay: 0ms;
+}
+
+.site-header[data-docked] .bar-title {
+  opacity: 1;
+  transform: none;
+}
+
+.site-header:not([data-docked]) .bar-title {
+  transition-delay: 0ms;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: var(--fs-meta);
+}
+
+.site-nav a {
+  position: relative;
+  isolation: isolate;
+  padding: 6px 12px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+  color: var(--text);
+}
+
+/* Named so it slides from the old section to the new one on navigation. */
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--fill);
+  view-transition-name: nav-pill;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: transform var(--press);
+}
+
+.site-nav .icon-button {
+  padding: 0;
+}
+
+.site-nav a.icon-button {
+  margin-left: var(--space-2);
+}
+
+.icon-button:hover {
+  color: var(--text);
+}
+
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms ease,
+    transform 400ms var(--spring);
+}
+
+:root[data-theme="dark"] .icon-moon,
+:root:not([data-theme="dark"]) .icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-8) var(--space-6);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+
+.site-footer nav {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}
+
+/* On a phone the docked title would get about ten characters beside the
+   links, so the links step aside while it is docked and return at the top. */
+@media (max-width: 600px) {
+  .site-nav a:not(.icon-button) {
+    transition:
+      opacity 150ms ease,
+      display 150ms allow-discrete;
+  }
+
+  .site-header[data-docked] .site-nav a:not(.icon-button) {
+    display: none;
+    opacity: 0;
+  }
+
+  /* Fade back in on undock only; scoped so links never fade in on page load. */
+  @starting-style {
+    .site-header[data-undocked] .site-nav a:not(.icon-button) {
+      opacity: 0;
+    }
+  }
+}
+
+/* Phones: tighter chrome so the name, three links and both icons share one
+   row down to 360px. Narrower than that, the nav wraps to its own row. */
+@media (max-width: 420px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  .site-nav a {
+    padding-inline: 6px;
+  }
+
+  .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-nav a.icon-button {
+    margin-left: 0;
+  }
+}
