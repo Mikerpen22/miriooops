@@ -1,0 +1,77 @@
+{{ define "main" }}
+
+<article class="post">
+  <header class="post-header project-header">
+    <div class="project-title-row">
+      {{ with .Params.icon }}
+      <img class="project-header-icon" src="{{ . | relURL }}" alt="" width="56" height="56" decoding="async">
+      {{ end }}
+      <h1 class="post-title">{{ .Title }}</h1>
+    </div>
+    {{ with .Params.stack }}
+    <p class="post-meta">{{ delimit . " · " }}</p>
+    {{ end }}
+    {{ if or .Params.appStore .Params.repo .Params.website .Params.support .Params.privacy .Params.post }}
+    <p class="project-links">
+      {{- $sep := false -}}
+      {{- with .Params.appStore }}{{ if $sep }} &middot; {{ end }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">App Store ↗</a>{{ $sep = true }}{{ end -}}
+      {{- with .Params.repo }}{{ if $sep }} &middot; {{ end }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{{ $sep = true }}{{ end -}}
+      {{- with .Params.website }}{{ if $sep }} &middot; {{ end }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">Website ↗</a>{{ $sep = true }}{{ end -}}
+      {{- with .Params.post }}{{ if $sep }} &middot; {{ end }}<a href="{{ . | relURL }}">Read the post</a>{{ $sep = true }}{{ end -}}
+      {{- with .Params.support }}{{ if $sep }} &middot; {{ end }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">Support ↗</a>{{ $sep = true }}{{ end -}}
+      {{- with .Params.privacy }}{{ if $sep }} &middot; {{ end }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">Privacy ↗</a>{{ $sep = true }}{{ end -}}
+    </p>
+    {{ end }}
+  </header>
+
+  {{ $toc := .TableOfContents }}
+  {{ $hasToc := and (gt (len $toc) 100) (ge (len (findRE `<h[2-4]\b` .Content)) 4) }}
+  {{ if $hasToc }}
+  <aside class="toc" aria-label="On this page">{{ $toc }}</aside>
+  {{ end }}
+
+  <div class="post-content">
+    {{ .Content }}
+  </div>
+</article>
+
+{{ if $hasToc }}
+<script>
+(function() {
+  var toc = document.querySelector('.toc');
+  var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id], .post-content h4[id]');
+  var links = toc.querySelectorAll('a');
+  if (!headings.length || !links.length) return;
+
+  var indicator = document.createElement('span');
+  indicator.className = 'toc-indicator';
+  toc.appendChild(indicator);
+
+  var active, queued;
+  function update() {
+    queued = false;
+    var line = innerHeight / 4, current = null;
+    headings.forEach(function(h) { if (h.getBoundingClientRect().top <= line) current = h; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = headings[headings.length - 1];
+    var href = current && '#' + current.id;
+    if (href === active) return;
+    active = href;
+    indicator.style.opacity = current ? 1 : 0;
+    links.forEach(function(a) {
+      if (a.getAttribute('href') !== href) return a.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      indicator.style.transform = 'translateY(' + a.offsetTop + 'px)';
+      indicator.style.height = a.offsetHeight + 'px';
+    });
+  }
+  function schedule() {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', function() { active = undefined; schedule(); });
+  update();
+})();
+</script>
+{{ end }}
+
+{{ end }}

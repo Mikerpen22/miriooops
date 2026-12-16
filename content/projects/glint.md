@@ -1,0 +1,51 @@
+---
+title: "Glint"
+date: 2026-12-13
+draft: false
+description: "A native macOS app for screenshots and screen recordings. Lives in the menu bar, freezes the screen for exact crops, and keeps everything on your Mac."
+repo: "https://github.com/Mikerpen22/glint"
+icon: "/images/projects/glint-icon.png"
+image: "/images/projects/glint-capture-poster.webp"
+stack:
+  - "macOS"
+  - "Swift"
+  - "MIT"
+weight: 10
+---
+
+Glint is a free, open-source macOS app for screenshots and screen recordings. It lives in the menu bar, captures an area, a window, or the full display, and drops a floating preview card so you can copy, save, annotate, pin, or drag the capture straight into another app.
+
+{{< video src="/images/projects/glint-capture.mp4" poster="/images/projects/glint-capture-poster.webp" label="Selecting an area and marking up a capture in Glint" >}}
+
+## What it does
+
+- **Frozen-screen capture** for an area, window, or full display — open menus and tooltips stay in place so crops are pixel-exact.
+- **Floating capture bubble** at the edge of the screen: drag it onto any window to capture it, or click for quick actions.
+- **Preview cards** after every shot to copy, save, annotate, pin above all windows, or drag into another app.
+- **Built-in markup editor** with arrows, shapes, text, pen, highlighter, step counters, pixelate, spotlight, crop, and background frames.
+- **On-device OCR** to copy text from anything on screen.
+- **Screen recording** to MP4 or GIF, with click highlights, system audio, and microphone input.
+
+## Default shortcuts
+
+| Action | Shortcut |
+| :-- | :-- |
+| Capture Area | ⌥⇧⌘4 (Space switches to window) |
+| Capture Fullscreen | ⌥⇧⌘3 |
+| Record Screen | ⌥⇧⌘5 (press again to stop) |
+| Capture Text (OCR) | ⌥⇧⌘2 |
+
+The defaults leave macOS's built-in `⇧⌘3`, `⇧⌘4`, and `⇧⌘5` untouched, and every shortcut can be remapped in Settings.
+
+## Privacy
+
+Glint has no network code, analytics, or crash reporting. It runs in the App Sandbox and writes only to `Pictures/Glint` or a folder you pick.
+
+## Build from source
+
+Requires macOS 26 or later on Apple silicon, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+git clone https://github.com/Mikerpen22/glint.git && cd glint
+Scripts/install.sh
+```

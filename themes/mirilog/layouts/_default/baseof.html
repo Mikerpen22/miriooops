@@ -16,6 +16,14 @@
     var tokens = getComputedStyle(root);
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    if (reduceMotion.matches) {
+      document.querySelectorAll('video[autoplay]').forEach(function(v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+        v.controls = true;
+      });
+    }
+
     var toggle = document.querySelector('.theme-toggle');
     var latestSwitch;
     if (toggle) {

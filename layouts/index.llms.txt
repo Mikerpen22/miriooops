@@ -9,10 +9,17 @@
 ## Links
 
 - [Posts]({{ "posts/" | absURL }})
+- [Projects]({{ "projects/" | absURL }})
 - [About]({{ "about/" | absURL }})
 - [RSS]({{ "index.xml" | absURL }})
 - [Full content for LLMs]({{ "llms-full.txt" | absURL }})
 
+{{ with (where .Site.RegularPages "Section" "projects") -}}
+## Projects
+{{ range . -}}
+- [{{ .Title }}]({{ .Permalink }}): {{ .Description }}{{ with .Params.repo }} | GitHub: {{ . }}{{ end }}{{ with .Params.appStore }} | App Store: {{ . }}{{ end }}
+{{ end }}
+{{ end -}}
 ## Posts
 {{ range (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
 - [{{ .Title }}]({{ .Permalink }}): {{ .Date.Format "2006-01-02" }}{{ with .Params.tags }} | Tags: {{ delimit . ", " }}{{ end }}

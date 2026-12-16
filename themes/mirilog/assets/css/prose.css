@@ -112,8 +112,11 @@
   background: var(--line);
 }
 
-.post-content img {
+.post-content img,
+.post-content video {
   display: block;
+  max-width: 100%;
+  height: auto;
   margin: var(--flow) auto;
   border-radius: var(--radius);
 }

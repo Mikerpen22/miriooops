@@ -209,11 +209,35 @@
   }
 }
 
-/* Phones: tighter chrome so the name, three links and both icons share one
-   row down to 360px. Narrower than that, the nav wraps to its own row. */
+/* Phones: wrap cleanly onto a balanced two-row bar with nav links flush left
+   under the site name and icon buttons pushed to the trailing edge. */
+@media (max-width: 520px) {
+  .bar {
+    row-gap: var(--space-1);
+  }
+
+  .site-nav {
+    flex: 1 0 100%;
+    margin-left: -12px;
+  }
+
+  .site-header[data-docked] .site-nav {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .site-nav a.icon-button {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 420px) {
   :root {
     --gutter: 16px;
+  }
+
+  .site-nav {
+    margin-left: -6px;
   }
 
   .site-nav a {
@@ -223,9 +247,5 @@
   .icon-button {
     width: 32px;
     height: 32px;
-  }
-
-  .site-nav a.icon-button {
-    margin-left: 0;
   }
 }

@@ -67,7 +67,20 @@
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">></text></svg>'>
 
 {{/* JSON-LD structured data */}}
-{{ if .IsPage }}
+{{ if and .IsPage (eq .Section "projects") }}
+  {{ $type := cond (isset .Params "repo") "SoftwareSourceCode" "SoftwareApplication" }}
+  {{ $data := dict
+    "@context" "https://schema.org"
+    "@type" $type
+    "name" .Title
+    "description" $desc
+    "url" .Permalink
+    "author" (dict "@type" "Person" "name" .Site.Params.author)
+  }}
+  {{ with .Params.repo }}{{ $data = merge $data (dict "codeRepository" .) }}{{ end }}
+  {{ with $img }}{{ $data = merge $data (dict "image" (. | absURL)) }}{{ end }}
+<script type="application/ld+json">{{ $data | jsonify (dict "indent" "  ") | safeJS }}</script>
+{{ else if .IsPage }}
   {{ $data := dict
     "@context" "https://schema.org"
     "@type" "BlogPosting"

@@ -69,15 +69,20 @@ enableEmoji = true
     pageRef = "/posts"
     weight = 1
   [[menu.main]]
+    identifier = "projects"
+    name = "Projects"
+    pageRef = "/projects"
+    weight = 2
+  [[menu.main]]
     identifier = "tags"
     name = "Tags"
     pageRef = "/tags"
-    weight = 2
+    weight = 3
   [[menu.main]]
     identifier = "about"
     name = "About"
     pageRef = "/about"
-    weight = 3
+    weight = 4
 
 # ── Custom output formats for llms.txt ────────
 [mediaTypes."text/plain"]

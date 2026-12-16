@@ -1,0 +1,32 @@
+<ul class="project-list">
+  {{ range $i, $p := . }}{{ with $p }}
+  {{ $hasBody := gt (len (strings.TrimSpace .RawContent)) 0 }}
+  {{ $primary := cond $hasBody .RelPermalink (or .Params.appStore .Params.website .Params.repo .RelPermalink) }}
+  {{ $external := not $hasBody }}
+  <li class="project-item{{ with .Params.icon }} has-icon{{ end }}" style="--i: {{ $i }}">
+    <div class="project-item-body">
+      <h2 class="project-item-title">
+        <a href="{{ $primary }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Title }}{{ if $external }}<span aria-hidden="true"> ↗</span>{{ end }}</a>
+      </h2>
+      {{ with .Description }}<p class="project-item-desc">{{ . }}</p>{{ end }}
+      {{ $meta := .Params.stack | default slice }}
+      {{ $hasLinks := and $hasBody (or .Params.repo .Params.appStore .Params.website .Params.post) }}
+      {{ if or $meta $hasLinks }}
+      <p class="project-item-meta">
+        {{- range $j, $item := $meta }}{{ if $j }} &middot; {{ end }}{{ $item }}{{ end -}}
+        {{- $sep := gt (len $meta) 0 -}}
+        {{- if $hasBody -}}
+          {{- with .Params.appStore }}{{ if $sep }} &middot; {{ end }}<a class="project-meta-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">app store ↗</a>{{ $sep = true }}{{ end -}}
+          {{- with .Params.repo }}{{ if $sep }} &middot; {{ end }}<a class="project-meta-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">github ↗</a>{{ $sep = true }}{{ end -}}
+          {{- with .Params.website }}{{ if $sep }} &middot; {{ end }}<a class="project-meta-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">website ↗</a>{{ $sep = true }}{{ end -}}
+          {{- with .Params.post }}{{ if $sep }} &middot; {{ end }}<a class="project-meta-link" href="{{ . | relURL }}">write-up</a>{{ $sep = true }}{{ end -}}
+        {{- end -}}
+      </p>
+      {{ end }}
+    </div>
+    {{ with .Params.icon }}
+    <img class="project-item-icon" src="{{ . | relURL }}" alt="" width="56" height="56" decoding="async">
+    {{ end }}
+  </li>
+  {{ end }}{{ end }}
+</ul>

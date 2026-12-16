@@ -67,7 +67,7 @@ html:not(.vt-nav) :is(.intro, .page-title, .post-header, .post-content, .tag-lis
   animation: 500ms var(--ease-out) backwards rise-in;
 }
 
-html:not(.vt-nav) .post-item {
+html:not(.vt-nav) :is(.post-item, .project-item) {
   animation: 500ms var(--ease-out) backwards rise-in;
   animation-delay: calc(80ms + min(var(--i, 0), 8) * 50ms);
 }
@@ -116,13 +116,14 @@ html:not(.vt-nav) .post-content {
 /* Reduced motion keeps fades and the scroll-linked progress (it only moves
    when the reader scrolls) and drops travel, springs and staggers. */
 @media (prefers-reduced-motion: reduce) {
-  html:not(.vt-nav) :is(.intro, .page-title, .post-header, .post-content, .tag-list, .post-item) {
+  html:not(.vt-nav) :is(.intro, .page-title, .post-header, .post-content, .tag-list, .post-item, .project-item) {
     animation: none;
   }
 
   .icon-button:active,
   .code-copy:active,
-  .post-item:active {
+  .post-item:active,
+  .project-item:active {
     transform: none;
   }
 
