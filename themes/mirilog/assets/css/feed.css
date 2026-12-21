@@ -17,7 +17,8 @@
   font-weight: var(--weight-heading);
 }
 
-.post-list {
+.post-list,
+.project-list {
   display: grid;
   gap: var(--space-5);
   margin: 0;
@@ -25,11 +26,13 @@
   list-style: none;
 }
 
-.post-item {
+.post-item,
+.project-item {
   position: relative;
 }
 
-.post-item-title {
+.post-item-title,
+.project-item-title {
   margin: 0;
   font-size: var(--fs-h3);
   font-weight: var(--weight-strong);
@@ -49,7 +52,8 @@
 }
 
 /* The whole item is the click target, not just the title text. */
-.post-item-title a::after {
+.post-item-title a::after,
+.project-item-title a::after {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--space-2)) 0;
@@ -64,19 +68,28 @@
   }
 }
 
-.post-item-desc {
-  display: -webkit-box;
+.post-item-desc,
+.project-item-desc {
   margin: var(--space-1) 0 0;
-  overflow: hidden;
   color: var(--text-2);
   font-size: var(--fs-meta);
   line-height: 1.5;
+}
+
+.project-item-desc {
+  text-wrap: pretty;
+}
+
+.post-item-desc {
+  display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 
-.post-item-meta {
+.post-item-meta,
+.project-item-meta {
   margin: var(--space-1) 0 0;
   color: var(--text-2);
   font-size: var(--fs-small);
@@ -84,16 +97,7 @@
 }
 
 /* ── Projects ────────────────────────────────── */
-.project-list {
-  display: grid;
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .project-item {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -102,35 +106,6 @@
 .project-item.has-icon {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--space-4);
-}
-
-.project-item-title {
-  margin: 0;
-  font-size: var(--fs-h3);
-  font-weight: var(--weight-strong);
-  line-height: 1.25;
-  text-wrap: pretty;
-}
-
-.project-item-title a::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-2)) 0;
-}
-
-.project-item-desc {
-  margin: var(--space-1) 0 0;
-  color: var(--text-2);
-  font-size: var(--fs-meta);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.project-item-meta {
-  margin: var(--space-1) 0 0;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
 }
 
 .project-meta-link {
