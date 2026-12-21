@@ -1,0 +1,112 @@
+{{ $content := .Content }}
+{{ $toc := .TableOfContents }}
+{{ $hasToc := and (gt (len $toc) 100) (or (ne .Section "projects") (ge (len (findRE `<h[2-4]\b` $content)) 4)) }}
+{{ if $hasToc }}
+<aside class="toc" aria-label="On this page">{{ $toc }}<span class="toc-indicator"></span></aside>
+{{ end }}
+<div class="post-content">{{ $content }}</div>
+
+{{ if strings.Contains $content "<video" }}
+<script>
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('video[autoplay]').forEach(video => {
+    video.autoplay = false;
+    video.pause();
+    video.controls = true;
+  });
+}
+</script>
+{{ end }}
+
+{{ if strings.Contains $content "<table" }}
+<script>
+document.querySelectorAll('.post-content table').forEach((table, index) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'table-scroll';
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', 'Table ' + (index + 1) + ', scroll horizontally if needed');
+  wrap.tabIndex = 0;
+  table.replaceWith(wrap);
+  wrap.append(table);
+});
+</script>
+{{ end }}
+
+{{ if strings.Contains $content "<pre" }}
+<script>
+document.querySelectorAll('.post-content pre').forEach(pre => {
+  const block = pre.closest('.highlight') || pre;
+  const wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  block.replaceWith(wrap);
+  const btn = document.createElement('button');
+  btn.className = 'code-copy';
+  btn.textContent = 'copy';
+  btn.setAttribute('aria-live', 'polite');
+  wrap.append(block, btn);
+
+  let timer;
+  btn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      btn.textContent = 'copied';
+    } catch {
+      // Leave the code selected for manual copying if clipboard access is denied.
+      getSelection().selectAllChildren(pre);
+      btn.textContent = 'selected';
+    }
+    btn.toggleAttribute('data-copied', true);
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      btn.textContent = 'copy';
+      btn.removeAttribute('data-copied');
+    }, 1500);
+  };
+});
+</script>
+{{ end }}
+
+{{ if $hasToc }}
+<script>
+(() => {
+  const toc = document.querySelector('.toc');
+  const indicator = toc.querySelector('.toc-indicator');
+  const links = [...toc.querySelectorAll('a')];
+  let sections, active;
+
+  function update() {
+    // A short final section may never reach the reading line.
+    const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = bottom ? sections.at(-1) : sections.findLast(s => s.top <= scrollY + innerHeight / 4);
+    if (active === current) return;
+    active?.link.removeAttribute('aria-current');
+    active = current;
+    indicator.style.opacity = current ? 1 : 0;
+    if (!current) return;
+    current.link.setAttribute('aria-current', 'true');
+    indicator.style.transform = 'translateY(' + current.link.offsetTop + 'px) scaleY(' + current.link.offsetHeight + ')';
+  }
+
+  // Reflow, including late media and font loads, changes heading positions.
+  // A hidden TOC needs neither measurements nor a scroll listener.
+  const observer = new ResizeObserver(() => {
+    active?.link.removeAttribute('aria-current');
+    active = null;
+    if (!toc.offsetWidth) {
+      removeEventListener('scroll', update);
+      removeEventListener('resize', update);
+      return;
+    }
+    sections = links.map(link => {
+      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      return { link, top: heading.getBoundingClientRect().top + scrollY };
+    });
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  });
+  observer.observe(toc);
+  observer.observe(document.querySelector('.post'));
+})();
+</script>
+{{ end }}

@@ -11,95 +11,42 @@
   </main>
   {{ partial "footer.html" . }}
   <script>
-  (function(){
-    var root = document.documentElement;
-    var tokens = getComputedStyle(root);
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  (() => {
+    const root = document.documentElement;
+    const toggle = document.querySelector('.theme-toggle');
+    toggle.setAttribute('aria-pressed', root.dataset.theme === 'dark');
+    toggle.onclick = () => {
+      const dark = root.dataset.theme !== 'dark';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-pressed', dark);
+      try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    };
 
-    if (reduceMotion.matches) {
-      document.querySelectorAll('video[autoplay]').forEach(function(v) {
-        v.removeAttribute('autoplay');
-        v.pause();
-        v.controls = true;
-      });
-    }
-
-    // Wrapped navigation changes how much space anchor jumps need.
-    new ResizeObserver(function(entries) {
-      root.style.scrollPaddingTop = 'calc(' + entries[0].target.offsetHeight + 'px + var(--space-3))';
-    }).observe(document.querySelector('.bar'));
-
-    var toggle = document.querySelector('.theme-toggle');
-    if (toggle) {
-      function syncPressed() {
-        toggle.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
-      }
-      syncPressed();
-      toggle.addEventListener('click', function(){
-        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
-        syncPressed();
-      });
-    }
-
-    // Old label blurs out, then the new one blurs in, so the two never overlap.
-    function swapLabel(label, text) {
-      label.animate({ opacity: [1, 0], filter: ['blur(0)', 'blur(3px)'] }, { duration: 120, easing: 'ease-out' })
-        .finished.then(function(){
-          label.textContent = text;
-          label.animate({ opacity: [0, 1], filter: ['blur(3px)', 'blur(0)'] }, { duration: 200, easing: tokens.getPropertyValue('--ease-out') });
-        });
-    }
-
-    // Wide tables scroll inside their own region instead of widening the page.
-    document.querySelectorAll('.post-content table').forEach(function(table, index) {
-      var wrap = document.createElement('div');
-      wrap.className = 'table-scroll';
-      wrap.setAttribute('role', 'region');
-      wrap.setAttribute('aria-label', 'Table ' + (index + 1) + ', scroll horizontally if needed');
-      wrap.setAttribute('tabindex', '0');
-      table.before(wrap);
-      wrap.appendChild(table);
-    });
-
-    document.querySelectorAll('.post-content pre').forEach(function(pre) {
-      var block = pre.closest('.highlight') || pre;
-      var wrap = document.createElement('div');
-      wrap.className = 'code-block';
-      block.replaceWith(wrap);
-      wrap.appendChild(block);
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'code-copy';
-      var label = document.createElement('span');
-      label.textContent = 'copy';
-      btn.appendChild(label);
-      btn.setAttribute('aria-live', 'polite');
-      function report(text) {
-        if (label.textContent !== text) swapLabel(label, text);
-        btn.setAttribute('data-copied', '');
-        clearTimeout(btn.resetTimer);
-        btn.resetTimer = setTimeout(function() {
-          swapLabel(label, 'copy');
-          btn.removeAttribute('data-copied');
-        }, 1500);
-      }
-      // Without clipboard access (insecure origin, denied permission), select the code to copy by hand.
-      function selectCode() {
-        var range = document.createRange();
-        range.selectNodeContents(pre);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-        report('selected');
-      }
-      btn.addEventListener('click', function() {
-        if (!navigator.clipboard) return selectCode();
-        navigator.clipboard.writeText(pre.textContent).then(function() { report('copied'); }, selectCode);
-      });
-      wrap.appendChild(btn);
-    });
+    const header = document.querySelector('.site-header');
+    {{ if and .IsPage (eq .Section "posts") }}
+    const title = header.querySelector('.bar-title');
+    const name = header.querySelector('.site-name');
+    title.onclick = () => {
+      name.inert = false;
+      name.focus({ preventScroll: true });
+      scrollTo({ top: 0 });
+    };
+    let observer;
+    {{ end }}
+    // Wrapped navigation changes both the anchor offset and the docking threshold.
+    new ResizeObserver(([entry]) => {
+      const height = entry.target.offsetHeight;
+      root.style.scrollPaddingTop = 'calc(' + height + 'px + var(--space-3))';
+      {{ if and .IsPage (eq .Section "posts") }}
+      observer?.disconnect();
+      observer = new IntersectionObserver(entries => {
+        title.inert = entries.at(-1).isIntersecting;
+        name.inert = !title.inert;
+        header.toggleAttribute('data-docked', name.inert);
+      }, { rootMargin: '-' + height + 'px 0px 0px 0px' });
+      observer.observe(document.querySelector('.post-title'));
+      {{ end }}
+    }).observe(header.querySelector('.bar'));
   })();
   </script>
 </body>

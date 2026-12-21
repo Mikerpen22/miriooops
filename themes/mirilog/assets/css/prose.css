@@ -169,10 +169,6 @@
   transition: opacity 150ms ease, transform var(--press);
 }
 
-.code-copy span {
-  display: inline-block;
-}
-
 .code-copy:hover {
   color: var(--text);
 }
