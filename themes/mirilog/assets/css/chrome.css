@@ -50,9 +50,9 @@
 .bar-start > * {
   grid-area: 1 / 1;
   transition:
-    opacity 150ms ease,
-    transform 250ms var(--ease-out);
-  transition-delay: 120ms;
+    opacity 100ms ease,
+    transform 180ms var(--ease-out);
+  transition-delay: 100ms;
 }
 
 .site-name {
@@ -74,12 +74,12 @@
   white-space: nowrap;
   cursor: pointer;
   opacity: 0;
-  transform: translateY(60%);
+  transform: translateY(20%);
 }
 
 .site-header[data-docked] .site-name {
   opacity: 0;
-  transform: translateY(-60%);
+  transform: translateY(-20%);
   transition-delay: 0ms;
 }
 
@@ -94,6 +94,7 @@
 
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   margin-left: auto;
   font-size: var(--fs-meta);
@@ -140,7 +141,8 @@
   padding: 0;
 }
 
-.site-nav a.icon-button {
+.nav-actions {
+  display: flex;
   margin-left: var(--space-2);
 }
 
@@ -148,21 +150,24 @@
   color: var(--text);
 }
 
-.icon-button:active {
+.icon-button:active:not(:focus-visible) {
   transform: scale(0.94);
 }
 
 .theme-toggle svg {
   grid-area: 1 / 1;
+}
+
+.theme-toggle:not(:focus-visible) svg {
   transition:
-    opacity 150ms ease,
-    transform 400ms var(--spring);
+    opacity 100ms ease,
+    transform 180ms var(--ease-out);
 }
 
 :root[data-theme="dark"] .icon-moon,
 :root:not([data-theme="dark"]) .icon-sun {
   opacity: 0;
-  transform: rotate(-90deg) scale(0.5);
+  transform: rotate(-30deg) scale(0.9);
 }
 
 .site-footer {
@@ -187,31 +192,9 @@
   color: var(--text);
 }
 
-/* On a phone the docked title would get about ten characters beside the
-   links, so the links step aside while it is docked and return at the top. */
-@media (max-width: 600px) {
-  .site-nav a:not(.icon-button) {
-    transition:
-      opacity 150ms ease,
-      display 150ms allow-discrete;
-  }
-
-  .site-header[data-docked] .site-nav a:not(.icon-button) {
-    display: none;
-    opacity: 0;
-  }
-
-  /* Fade back in on undock only; scoped so links never fade in on page load. */
-  @starting-style {
-    .site-header[data-undocked] .site-nav a:not(.icon-button) {
-      opacity: 0;
-    }
-  }
-}
-
 /* Phones: wrap cleanly onto a balanced two-row bar with nav links flush left
    under the site name and icon buttons pushed to the trailing edge. */
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .bar {
     row-gap: var(--space-1);
   }
@@ -221,12 +204,7 @@
     margin-left: -12px;
   }
 
-  .site-header[data-docked] .site-nav {
-    flex: 0 0 auto;
-    margin-left: auto;
-  }
-
-  .site-nav a.icon-button {
+  .nav-actions {
     margin-left: auto;
   }
 }
@@ -242,10 +220,5 @@
 
   .site-nav a {
     padding-inline: 6px;
-  }
-
-  .icon-button {
-    width: 32px;
-    height: 32px;
   }
 }

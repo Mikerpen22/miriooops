@@ -62,9 +62,6 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  /* Sampled spring (duration 0.4s, bounce 0.15). Settles in --spring-time. */
-  --spring: linear(0, 0.047, 0.154, 0.287, 0.422, 0.548, 0.658, 0.749, 0.822, 0.878, 0.92, 0.951, 0.972, 0.987, 0.996, 1.002, 1.005, 1.006, 1.006, 1.006, 1.005, 1.004, 1.003, 1.003, 1);
-  --spring-time: 500ms;
   --press: 160ms var(--ease-out);
 }
 

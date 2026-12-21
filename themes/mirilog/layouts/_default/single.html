@@ -38,15 +38,21 @@
   var title = document.querySelector('.post-title');
   var barTitle = header.querySelector('.bar-title');
   var siteName = header.querySelector('.site-name');
-  var barHeight = header.querySelector('.bar').offsetHeight;
-
-  new IntersectionObserver(function(entries) {
+  var observer;
+  function updateDock(entries) {
     var docked = !entries[entries.length - 1].isIntersecting;
-    header.toggleAttribute('data-undocked', !docked && header.hasAttribute('data-docked'));
     header.toggleAttribute('data-docked', docked);
     barTitle.inert = !docked;
     siteName.inert = docked;
-  }, { rootMargin: '-' + barHeight + 'px 0px 0px 0px' }).observe(title);
+  }
+
+  new ResizeObserver(function(entries) {
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver(updateDock, {
+      rootMargin: '-' + entries[0].target.offsetHeight + 'px 0px 0px 0px'
+    });
+    observer.observe(title);
+  }).observe(header.querySelector('.bar'));
 
   // The button goes inert once undocked, so hand focus to the name that replaces it.
   barTitle.addEventListener('click', function() {
@@ -86,8 +92,7 @@
     links.forEach(function(a) {
       if (a.getAttribute('href') !== href) return a.removeAttribute('aria-current');
       a.setAttribute('aria-current', 'true');
-      indicator.style.transform = 'translateY(' + a.offsetTop + 'px)';
-      indicator.style.height = a.offsetHeight + 'px';
+      indicator.style.transform = 'translateY(' + a.offsetTop + 'px) scaleY(' + a.offsetHeight + ')';
     });
   }
   function schedule() {

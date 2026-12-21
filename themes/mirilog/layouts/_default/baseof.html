@@ -24,8 +24,12 @@
       });
     }
 
+    // Wrapped navigation changes how much space anchor jumps need.
+    new ResizeObserver(function(entries) {
+      root.style.scrollPaddingTop = 'calc(' + entries[0].target.offsetHeight + 'px + var(--space-3))';
+    }).observe(document.querySelector('.bar'));
+
     var toggle = document.querySelector('.theme-toggle');
-    var latestSwitch;
     if (toggle) {
       function syncPressed() {
         toggle.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
@@ -33,29 +37,9 @@
       syncPressed();
       toggle.addEventListener('click', function(){
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        function apply() {
-          root.setAttribute('data-theme', next);
-          try { localStorage.setItem('theme', next); } catch (e) {}
-          syncPressed();
-        }
-        if (!document.startViewTransition || reduceMotion.matches) return apply();
-
-        var box = toggle.getBoundingClientRect();
-        var x = box.left + box.width / 2;
-        var y = box.top + box.height / 2;
-        var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        root.classList.add('theme-switching');
-        var transition = latestSwitch = document.startViewTransition(apply);
-        transition.ready.then(function(){
-          root.animate(
-            { clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
-            { duration: 500, easing: tokens.getPropertyValue('--ease-in-out'), pseudoElement: '::view-transition-new(root)' }
-          );
-        });
-        // A quick second click starts a new switch before this one finishes; leave the class to it.
-        transition.finished.finally(function(){
-          if (transition === latestSwitch) root.classList.remove('theme-switching');
-        });
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        syncPressed();
       });
     }
 
