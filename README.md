@@ -24,6 +24,9 @@ hugo --gc --minify
 
 # Create new post
 hugo new posts/my-post-title.md
+
+# Preview the theme against awkward content (long titles, wide tables, missing fields)
+hugo server --renderToMemory --contentDir fixtures/worst-case
 ```
 
 ## Theme

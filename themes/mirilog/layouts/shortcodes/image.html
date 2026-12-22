@@ -1,3 +1,3 @@
 {{ if .Get "src" }}
-<img src="{{ .Get "src" | safeURL }}" {{ with .Get "alt" }} alt="{{ . | plainify }}" {{ end }} {{ with .Get "style" }} style="{{ . | safeCSS }}" {{ end }} />
+<img src="{{ .Get "src" | safeURL }}" {{ with .Get "alt" }} alt="{{ . | plainify }}" {{ end }} {{ with .Get "style" }} style="{{ . | safeCSS }}" {{ end }}{{ if not (in (.Get "style") "height") }}{{ partial "image-size.html" (.Get "src") | safeHTMLAttr }}{{ end }} />
 {{ end }}

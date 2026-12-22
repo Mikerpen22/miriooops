@@ -92,6 +92,15 @@
   transition-delay: 0ms;
 }
 
+/* A press answers at once; only docking waits its turn. */
+.bar-start > :active {
+  transition-delay: 0ms;
+}
+
+.site-header[data-docked] .bar-title:active:not(:focus-visible) {
+  opacity: 0.7;
+}
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;
@@ -108,7 +117,6 @@
   text-decoration: none;
 }
 
-.site-nav a:hover,
 .site-nav a[aria-current] {
   color: var(--text);
 }
@@ -146,12 +154,8 @@
   margin-left: var(--space-2);
 }
 
-.icon-button:hover {
-  color: var(--text);
-}
-
 .icon-button:active:not(:focus-visible) {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
 .theme-toggle svg {
@@ -185,11 +189,19 @@
 }
 
 .site-footer a {
+  margin: -12px calc(-1 * var(--space-2));
+  padding: 12px var(--space-2);
   text-decoration: none;
 }
 
-.site-footer a:hover {
-  color: var(--text);
+/* Touch screens keep :hover on the last thing tapped, so only a real pointer
+   gets it. */
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover,
+  .icon-button:hover,
+  .site-footer a:hover {
+    color: var(--text);
+  }
 }
 
 /* Phones: wrap cleanly onto a balanced two-row bar with nav links flush left

@@ -12,14 +12,21 @@
   {{ partial "footer.html" . }}
   <script>
   (() => {
+    // iOS Safari applies :active only when something listens for touches.
+    document.addEventListener('touchstart', () => {}, { passive: true });
+
     const root = document.documentElement;
     const toggle = document.querySelector('.theme-toggle');
     toggle.setAttribute('aria-pressed', root.dataset.theme === 'dark');
     toggle.onclick = () => {
       const dark = root.dataset.theme !== 'dark';
-      root.dataset.theme = dark ? 'dark' : 'light';
+      setTheme(dark ? 'dark' : 'light');
       toggle.setAttribute('aria-pressed', dark);
       try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      // iOS Safari colors its status bar from this header, but never looks again
+      // while the header is blurred. Two frames without the blur are enough.
+      header.style.backdropFilter = 'none';
+      requestAnimationFrame(() => requestAnimationFrame(() => { header.style.backdropFilter = ''; }));
     };
 
     const header = document.querySelector('.site-header');

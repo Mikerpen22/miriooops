@@ -2,7 +2,7 @@
   {{ range . }}
   {{ $hasBody := gt (len (strings.TrimSpace .RawContent)) 0 }}
   {{ $primary := cond $hasBody .RelPermalink (or .Params.appStore .Params.website .Params.repo .RelPermalink) }}
-  {{ $external := not $hasBody }}
+  {{ $external := ne $primary .RelPermalink }}
   <li class="project-item{{ with .Params.icon }} has-icon{{ end }}">
     <div class="project-item-body">
       <h2 class="project-item-title">

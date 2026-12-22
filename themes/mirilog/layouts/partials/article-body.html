@@ -80,8 +80,11 @@ document.querySelectorAll('.post-content pre').forEach(pre => {
     const current = bottom ? sections.at(-1) : sections.findLast(s => s.top <= scrollY + innerHeight / 4);
     if (active === current) return;
     active?.link.removeAttribute('aria-current');
+    // Slide between sections only. The first placement, and any after a reflow, jumps.
+    indicator.style.transitionProperty = active ? '' : 'opacity';
     active = current;
     indicator.style.opacity = current ? 1 : 0;
+    toc.scrollTop = current ? current.link.offsetTop - toc.clientHeight / 2 : 0;
     if (!current) return;
     current.link.setAttribute('aria-current', 'true');
     indicator.style.transform = 'translateY(' + current.link.offsetTop + 'px) scaleY(' + current.link.offsetHeight + ')';

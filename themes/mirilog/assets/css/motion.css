@@ -17,14 +17,24 @@
   mix-blend-mode: normal;
 }
 
-::view-transition-group(site-header) {
+/* The page takes no clicks until the last group finishes. */
+::view-transition-group(*) {
   animation-duration: 200ms;
+}
+
+/* The header swaps at once. Fading it would print a docked post title over
+   the site name. */
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
 }
 
 /* In flight the pill paints above the header snapshot; blending keeps the
    link labels readable through it instead of covered by it. */
 ::view-transition-group(nav-pill) {
-  animation-duration: 200ms;
   animation-timing-function: var(--ease-in-out);
   mix-blend-mode: darken;
 }
@@ -64,15 +74,9 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .icon-button:active:not(:focus-visible),
-  .code-copy:active {
+  .code-copy:active:not(:focus-visible) {
     transform: none;
   }
 
@@ -83,13 +87,13 @@
   }
 
   .site-header[data-docked] .site-name,
-  .bar-title {
+  .bar-title,
+  :root[data-theme="dark"] .icon-moon,
+  :root:not([data-theme="dark"]) .icon-sun {
     transform: none;
   }
 
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  ::view-transition-group(*) {
+    animation: none;
   }
 }

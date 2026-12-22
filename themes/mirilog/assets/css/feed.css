@@ -43,12 +43,6 @@
 .post-item-title a,
 .project-item-title a {
   text-decoration: none;
-  transition: opacity var(--press);
-}
-
-.post-item-title a:active,
-.project-item-title a:active {
-  opacity: 0.7;
 }
 
 /* The whole item is the click target, not just the title text. */
@@ -65,6 +59,16 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
+  }
+
+  .project-meta-link:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
+  }
+
+  .tag-list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
@@ -111,14 +115,10 @@
 .project-meta-link {
   position: relative;
   z-index: 1;
+  padding-block: var(--space-2);
   white-space: nowrap;
   text-decoration-color: var(--line);
   text-underline-offset: 0.2em;
-}
-
-.project-meta-link:hover {
-  color: var(--text);
-  text-decoration-color: currentColor;
 }
 
 .project-item-icon {
@@ -161,12 +161,8 @@
 }
 
 .tag-list a {
+  padding-block: var(--space-2);
   text-decoration: none;
-}
-
-.tag-list a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .tag-count {
@@ -179,7 +175,6 @@
 .pagination {
   display: flex;
   justify-content: center;
-  gap: var(--space-3);
   margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
@@ -188,6 +183,7 @@
 }
 
 .pagination a {
+  padding: 12px var(--space-2);
   color: var(--text-2);
   text-decoration: none;
 }

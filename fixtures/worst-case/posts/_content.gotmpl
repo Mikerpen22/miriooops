@@ -1,0 +1,10 @@
+{{/* Enough posts to paginate /posts/ (pagerSize is 20) and fill the home page. */}}
+{{ range $i := seq 45 }}
+  {{ $.AddPage (dict
+    "path" (printf "filler-%d" $i)
+    "title" (printf "Notes on debugging, part %d" $i)
+    "dates" (dict "date" (time.AsTime (printf "2025-%02d-%02d" (add (mod $i 12) 1) (add (mod $i 28) 1))))
+    "params" (dict "tags" (slice "debugging"))
+    "content" (dict "mediaType" "text/markdown" "value" "A short post.")
+  ) }}
+{{ end }}

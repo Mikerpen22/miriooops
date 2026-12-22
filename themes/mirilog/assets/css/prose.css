@@ -22,14 +22,18 @@
   text-underline-offset: 0.2em;
 }
 
-.post-meta a:hover {
-  color: var(--text);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .post-meta a:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
+  }
 }
 
 /* ── Body ────────────────────────────────────── */
+/* Not `anywhere`: that would let table columns collapse to one letter. */
 .post-content {
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .post-content > :first-child {
@@ -63,6 +67,11 @@
   font-size: var(--fs-body);
 }
 
+/* A heading sits as close to a code block or table as to a paragraph. */
+.post-content :is(h2, h3, h4) + :is(.code-block, .table-scroll) {
+  margin-top: 0;
+}
+
 .post-content a {
   color: var(--accent);
   text-decoration-thickness: 1px;
@@ -90,8 +99,15 @@
   margin-bottom: 0;
 }
 
+/* A task's checkbox takes the bullet's place, so wrapped lines align. */
+.post-content li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
+  list-style: none;
+}
+
 .post-content input[type="checkbox"] {
-  margin: 0 0.5em 0 0;
+  width: 0.8em;
+  margin: 0 0.35em 0 -1.4em;
+  font-size: inherit;
   accent-color: var(--accent);
 }
 
@@ -127,12 +143,15 @@
   border-radius: var(--radius-sm);
   background: var(--fill);
   font-size: 0.875em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .post-content pre {
   margin: var(--flow) 0;
   padding: var(--space-3) var(--space-4);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   border-radius: var(--radius);
   background: var(--fill);
   font-size: 0.875rem;
@@ -158,7 +177,7 @@
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  min-width: 5em;
+  min-width: 5.5em;
   padding: 2px 10px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -169,12 +188,15 @@
   transition: opacity 150ms ease, transform var(--press);
 }
 
-.code-copy:hover {
-  color: var(--text);
+.code-copy:active:not(:focus-visible) {
+  transform: scale(0.96);
 }
 
-.code-copy:active {
-  transform: scale(0.96);
+/* A finger needs more than the label's height. */
+.code-copy::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-2));
 }
 
 /* Without hover the button is always shown, so the code starts below it. */
@@ -187,6 +209,10 @@
 @media (hover: hover) and (pointer: fine) {
   .code-copy {
     opacity: 0;
+  }
+
+  .code-copy:hover {
+    color: var(--text);
   }
 
   .code-block:hover .code-copy,
@@ -227,10 +253,37 @@
 .table-scroll {
   margin: var(--flow) 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .post-content .table-scroll table {
   margin: 0;
+}
+
+/* While there is more to scroll to, the trailing edge fades: a number cut
+   clean at the edge reads as a smaller number. A table that fits has no scroll
+   timeline, so it keeps the resting position, which hides the fade. */
+@supports (animation-timeline: scroll()) {
+  @keyframes more-to-scroll {
+    from {
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+    }
+  }
+
+  .table-scroll {
+    -webkit-mask: linear-gradient(to right, #000 calc(100% - var(--space-6)), transparent) 0 0 / calc(100% + var(--space-6)) 100% no-repeat;
+    mask: linear-gradient(to right, #000 calc(100% - var(--space-6)), transparent) 0 0 / calc(100% + var(--space-6)) 100% no-repeat;
+    animation: more-to-scroll linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: calc(100% - var(--space-6)) 100%;
+  }
+
+  /* The mask would cut off the focus ring. */
+  .table-scroll:focus-visible {
+    -webkit-mask: none;
+    mask: none;
+  }
 }
 
 .post-content table {
@@ -269,7 +322,17 @@
   line-height: 0;
 }
 
+/* A lone digit or arrow is too small to tap, so the link reaches past it. The
+   side padding also keeps neighbouring marks from reading as one number, and
+   the hit area stays shorter than a line so stacked marks don't overlap. */
 .footnote-ref {
+  padding: 0.35em 0.15em;
+  text-decoration: none;
+}
+
+.footnote-backref {
+  margin: -0.6em;
+  padding: 0.6em;
   text-decoration: none;
 }
 
@@ -289,10 +352,6 @@
 
 .post-content .footnotes li + li {
   margin-top: 0.6em;
-}
-
-.footnote-backref {
-  text-decoration: none;
 }
 
 /* ── Table of contents (wide screens only) ───── */
@@ -330,7 +389,6 @@
     padding: var(--space-1) 0;
     color: var(--text-2);
     text-decoration: none;
-    transition: color 200ms ease;
   }
 
   .toc-indicator {
@@ -347,15 +405,22 @@
       transform 200ms var(--ease-out);
   }
 
-  .toc a:hover,
   .toc a[aria-current="true"] {
     color: var(--text);
   }
 }
 
-/* Where a footnote or heading link lands, flash it once so the eye finds it. */
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    color: var(--text);
+  }
+}
+
+/* Where a footnote or heading link lands, flash it once so the eye finds it.
+   The hold gives the eye time to arrive before the color goes. */
 @keyframes target-flash {
-  from {
+  from,
+  25% {
     background-color: color-mix(in srgb, var(--accent) 18%, transparent);
   }
 }

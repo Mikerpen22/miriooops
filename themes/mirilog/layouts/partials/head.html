@@ -29,13 +29,25 @@
 <meta name="twitter:description" content="{{ $desc }}">
 {{ with $img }}<meta name="twitter:image" content="{{ . | absURL }}">{{ end }}
 
-{{/* Theme detection (anti-FOUC) */}}
+{{/* Browser chrome and the blank page before CSS arrives. Same values as --bg in tokens.css. */}}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a">
+
+{{/* Theme detection (anti-FOUC). The toggle in baseof.html calls setTheme too. */}}
 <script>
 (function(){
+  var bars = document.querySelectorAll('meta[name="theme-color"]');
+  var colors = { light: bars[0].content, dark: bars[1].content };
+  window.setTheme = function (t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelector('meta[name="color-scheme"]').content = t;
+    bars.forEach(function (bar) { bar.content = colors[t]; });
+  };
   var t;
   try { t = localStorage.getItem('theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', t);
+  setTheme(t);
 })();
 </script>
 

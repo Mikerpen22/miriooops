@@ -1,0 +1,7 @@
+{{- /* width and height attributes for an image in static/, so the page holds its
+       place while it loads. Remote or missing files get none, and neither do
+       formats Hugo can't measure (SVG), which would stop the build. */ -}}
+{{- $file := printf "static%s" (replace . "%20" " ") -}}
+{{- if and (findRE `(?i)\.(png|jpe?g|gif|webp)$` $file) (fileExists $file) -}}
+  {{- with imageConfig $file }} width="{{ .Width }}" height="{{ .Height }}"{{ end -}}
+{{- end -}}

@@ -6,7 +6,10 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   scroll-padding-top: calc(var(--header-height) + var(--space-3));
+  /* Short and long pages keep the same width where scrollbars take up space. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -29,13 +32,27 @@ body {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-a {
+/* `manipulation` drops double-tap zoom, so two quick taps on the theme toggle
+   don't zoom the page. */
+a,
+button {
   color: inherit;
+  touch-action: manipulation;
 }
 
 button {
   font: inherit;
-  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Every link answers a press; icon buttons shrink instead. */
+a {
+  transition: opacity var(--press);
+}
+
+a:active:not(.icon-button) {
+  opacity: 0.7;
 }
 
 img {
@@ -61,8 +78,11 @@ pre {
   padding-inline: var(--gutter);
 }
 
+/* Titles can be one unbroken identifier. `anywhere` also shrinks an item's
+   minimum width, so grid and flex rows stop growing past the screen. */
 .site-content {
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .page-title {

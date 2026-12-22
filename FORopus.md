@@ -40,11 +40,14 @@ themes/mirilog/assets/css/
   chrome.css   sticky header (scroll-edge blur), nav, icon buttons, footer
   feed.css     home intro, post list, tag list, pagination, 404
   prose.css    post header and everything Markdown can produce, plus the TOC
-  motion.css   page transitions, theme reveal, first-load rise, reading
-               progress, smooth anchor scroll, reduced-motion overrides
+  motion.css   page transitions, reading progress, reduced-motion overrides
 
 themes/mirilog/layouts/
   partials/post-list.html   one list used by home, /posts/ and /tags/{name}/
+  partials/image-size.html  width and height of a file in static/, read at build time
+  _default/_markup/render-image.html   Markdown images, with those dimensions
+
+fixtures/worst-case/        hostile content for testing; production never builds it
 ```
 
 `post-list.html` is new. Before, the home page and the list page each had
@@ -69,7 +72,8 @@ default, and the toggle pins it by setting `data-theme`. As a bonus,
 scrollbars and form controls match the theme for free. The one copy left is a
 small `@supports not (color: light-dark(...))` block for browsers older than
 Safari 17.5 and Chrome 123. It repeats the six values keyed on `data-theme`,
-so a colour change means editing both places.
+so a colour change means editing both places. `head.html` also repeats the two
+`--bg` values, for the browser's own chrome.
 
 **`backdrop-filter` with a `mask-image` fade.** The header is the iOS 26
 "scroll edge" idea. Content blurs as it slides under the bar, and the blur
@@ -303,3 +307,80 @@ button's `.code-block` already used for `pre`.
 `.post-content table` has the same specificity and comes later in the file.
 Reading the computed margin in the browser (22.5px, not 0) found it in one step.
 
+## Fourth pass: trying to break it
+
+The brief was five craft reviews in a row: feed it bad data, stop the page
+jumping, make it feel right on a phone, judge the motion, then polish. The
+site had only ever been checked with tidy posts on a fast desktop, which is
+like test-driving a car in the showroom. Each review found something the ones
+before it had walked past.
+
+**A worst-case fixture.** `fixtures/worst-case/` is a second content folder
+full of things a real author could write: a title that is one long Java class
+name, an eight-column table, a project with no description, a note with no
+front matter. Run it with
+`hugo server --renderToMemory --contentDir fixtures/worst-case`. On its first
+outing the home page came out 616px wide on a 320px phone.
+
+**A fallback font cut to Geist's measurements.** Geist arrives a moment after
+the text does. The stand-in font was a different width, so titles wrapped one
+way and then another, and the whole post jumped by a line. `"Geist Fallback"`
+in `tokens.css` is Arial, resized to take up the same room. If Geist is ever
+replaced, those percentages have to be worked out again.
+
+**Images know their size before they load.** Hugo reads each PNG, JPEG, GIF or
+WebP in `static/` at build time and writes `width` and `height` into the page.
+Remote images and SVGs get neither, so they can still push text down.
+
+**Smooth scrolling is gone.** This is the change to notice. On a long post a
+footnote took 1.4 seconds to scroll into place. The orange flash that says
+"you landed here" started at the click, so it had faded out completely before
+the reader arrived. Jumps are now instant, and the flash holds for 400ms
+before it fades.
+
+| Motion today | What it explains |
+| --- | --- |
+| Page fade, 150ms | The click worked. Kept under reduced motion, because it moves nothing. |
+| Nav pill, 200ms | Which section you went to. |
+| Docked title | The big title scrolled away. |
+| Contents marker, 200ms | Which section you are reading. It only slides between sections, never on load. |
+| Reading progress | How much is left. |
+| Landing flash | Where a footnote or heading link put you. |
+
+This replaces the table in the second pass. The spring, the theme reveal, the
+first-load rise and the copy button's blur were already gone by then.
+
+### Lessons from trying to break it
+
+**A bigger tap area can steal its neighbour's taps.** Padding made each
+footnote number easier to hit. Where three sat side by side, the padding
+overlapped, and tapping 1 opened 2. A screenshot could not show it. Asking the
+browser which link is under the middle of each label, for every link on every
+page, found it at once. After enlarging any target, test the ones next to it.
+
+**`overflow-wrap: anywhere` and `break-word` are not twins.** Both break a long
+word. Only `anywhere` also lets the box shrink, which is what keeps a grid
+inside a phone screen. The same trait squeezes table columns down to one
+letter, so posts use `break-word` and the page around them uses `anywhere`.
+
+**iOS Safari remembers the status bar color.** It samples the sticky header,
+but stops looking again while that header has a `backdrop-filter`. The toggle
+drops the blur for two frames so that Safari takes another look. It also
+ignores `:active` until something on the page listens for touches, which is
+why `baseof.html` has an empty `touchstart` listener.
+
+**A second reader finds what the author cannot.** An independent review of the
+finished work found that any SVG would have stopped the whole build, and that
+the new fade on tables was hiding the keyboard focus ring. Every check up to
+then had passed, because each one looked only for problems already imagined.
+
+**Try the obvious fix on a copy first.** A note pasted in without front matter
+used to publish with a blank title in the year 1. Making posts drafts by
+default sounded right, and would have unpublished four of the five real posts,
+because only one says `draft: false`. All five have a date, so `config.toml`
+now gives undated posts a publish date in 9999 and Hugo leaves them out.
+
+**Read the column you did not ask for.** The layout-shift report showed 0.0000
+for several phone pages. Chrome had marked those shifts as "after input" and
+left them out. The raw list told the real story, including one page, `/tags/`
+on a phone, that still re-wraps once.
