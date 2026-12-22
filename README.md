@@ -64,7 +64,7 @@ tags: [kubernetes, networking]
 | Field | Required | Notes |
 |-------|----------|-------|
 | `title` | Yes | Displayed as the post title and in the browser tab |
-| `date` | Yes | ISO format (`YYYY-MM-DD`). Controls sort order on the home page |
+| `date` | Yes | ISO format (`YYYY-MM-DD`). Controls sort order on the home page. A post without one stays out of the site; preview it with `hugo server -D -F` |
 | `draft` | Yes | Set to `true` while writing, `false` to publish |
 | `tags` | No | Array of lowercase tags. Each tag links from the post header to its own `/tags/{name}/` page |
 | `description` | No | One or two sentences. Shown under the title in post lists (instead of the opening paragraph) and used for search and social previews |

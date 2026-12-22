@@ -28,6 +28,18 @@ enableEmoji = true
 [permalinks]
   posts = "/posts/:year/:month/:title/"
 
+# A post with no date is a note that isn't ready, so it gets a publish date
+# far ahead and buildFuture = false leaves it out. Setting `date` itself would
+# put the year 9999 in the sitemap.
+[frontmatter]
+  publishDate = [":default", "undated"]
+
+[[cascade]]
+  undated = 9999-01-01
+  [cascade.target]
+    path = "/posts/**"
+    kind = "page"
+
 [author]
   name = "Michael Shih"
 
