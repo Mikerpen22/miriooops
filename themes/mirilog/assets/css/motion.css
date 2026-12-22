@@ -35,7 +35,8 @@
 /* In flight the pill paints above the header snapshot; blending keeps the
    link labels readable through it instead of covered by it. */
 ::view-transition-group(nav-pill) {
-  animation-timing-function: var(--ease-in-out);
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease-glide);
   mix-blend-mode: darken;
 }
 
@@ -93,7 +94,8 @@
     transform: none;
   }
 
-  ::view-transition-group(*) {
+  ::view-transition-group(*),
+  ::view-transition-group(nav-pill) {
     animation: none;
   }
 }

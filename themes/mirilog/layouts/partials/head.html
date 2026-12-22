@@ -63,6 +63,9 @@
 {{/* Inline: Hugo's CSS minifier strips the @view-transition at-rule from bundled files */}}
 <style>@view-transition { navigation: auto; }</style>
 
+{{/* Fetch a section as soon as its link is pointed at, so the nav pill moves on the click. */}}
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".site-header a:not([target])"},"eagerness":"eager"}]}</script>
+
 {{/* RSS */}}
 {{ range .AlternativeOutputFormats }}
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s">` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}

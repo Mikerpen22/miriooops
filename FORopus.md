@@ -341,7 +341,7 @@ before it fades.
 | Motion today | What it explains |
 | --- | --- |
 | Page fade, 150ms | The click worked. Kept under reduced motion, because it moves nothing. |
-| Nav pill, 200ms | Which section you went to. |
+| Nav pill, 250ms | Which section you went to. |
 | Docked title | The big title scrolled away. |
 | Contents marker, 200ms | Which section you are reading. It only slides between sections, never on load. |
 | Reading progress | How much is left. |
@@ -379,6 +379,19 @@ used to publish with a blank title in the year 1. Making posts drafts by
 default sounded right, and would have unpublished four of the five real posts,
 because only one says `draft: false`. All five have a date, so `config.toml`
 now gives undated posts a publish date in 9999 and Hugo leaves them out.
+
+**"Laggy" can mean late, not choppy.** The nav pill felt laggy, yet every frame
+arrived on time. It was starting late: 198ms after the click in Chrome. The
+browser fetched the next page only after the click, then asked Netlify whether
+the CSS and fonts had changed, and then the easing curve crept through its
+first 60ms. Now `head.html` fetches a section when you point at its link,
+`netlify.toml` lets browsers keep the CSS and fonts, and the pill uses a curve
+that leaves at once. It starts after 33ms in Chrome, and 97ms (was 200ms) in
+iOS Safari, which can't fetch ahead yet. Time the wait before tuning the motion.
+
+**Look at the page your numbers came from.** The first Safari timings said the
+caching did nothing. A screenshot showed why: the test server had blocked the
+stylesheet, so they described a page with no styles and no pill.
 
 **Read the column you did not ask for.** The layout-shift report showed 0.0000
 for several phone pages. Chrome had marked those shifts as "after input" and

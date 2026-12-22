@@ -7,3 +7,16 @@
 [build]
   publish = "public"
   command = "hugo --gc --minify"
+
+# Netlify re-checks every file on every page by default, and that wait held up
+# each page change. The CSS name changes with its content. The font names don't,
+# so rename a font file when you replace it.
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
