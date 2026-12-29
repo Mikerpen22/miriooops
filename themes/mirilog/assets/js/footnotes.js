@@ -18,7 +18,10 @@
     const pw = Math.min(340, innerWidth - 24);
     pop.style.width = pw + 'px';
     const ph = pop.offsetHeight;
-    const above = r.top - headerBottom > ph + 16;
+    const bottomClear = innerWidth <= 680 ? 78 : 16;
+    const canAbove = r.top - headerBottom > ph + 16;
+    const canBelow = innerHeight - r.bottom - bottomClear > ph + 16;
+    const above = canAbove || !canBelow;
     const top = above ? r.top + scrollY - ph - 10 : r.bottom + scrollY + 10;
     const left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
     const ox = Math.max(16, Math.min(pw - 16, r.left + r.width / 2 - left));

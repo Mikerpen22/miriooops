@@ -445,6 +445,14 @@ controls appear).
 - **FLIP image zoom lightbox (`js/lightbox.js`):** clicking or pressing Enter on
   any diagram animates smoothly from its on-screen rectangle using the already
   decoded image first, then seamlessly upgrades to high-res WebP after decode.
+- **iOS 26 Floating Liquid Glass navigation:** Top-bar destinations live inside
+  a translucent glass capsule with a light-catching specular rim, concentric
+  gliding `.nav-pill`, and a split circular glass search orb (Flighty v4.7 /
+  Muse / iOS 26 grammar). On screens `≤680px`, the top bar collapses to a
+  single slim row while the glass capsule and search orb anchor to the bottom
+  thumb zone with safe-area padding—keeping `view-transition-name` on the
+  glass elements themselves (never on `.site-header`) so `backdrop-filter`
+  blurs the real scrolling page underneath.
 - **Mobile TOC, adjacent post navigation, and Craft details:** quiet "On this
   page" disclosure on `<75em` viewports, chronological Newer/Older post links,
   zero-CLS CSS Grid on `/tags/` (raw CLS `0.03464 → 0.00003`, **1,155× less

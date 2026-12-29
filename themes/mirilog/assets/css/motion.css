@@ -26,18 +26,19 @@
   animation-duration: 200ms;
 }
 
-/* The header swaps at once. Fading it would print a docked post title over
-   the site name. */
-::view-transition-old(site-header) {
+/* Keep the floating glass capsule and split search orb steady across pages. */
+::view-transition-old(nav-capsule),
+::view-transition-old(nav-search) {
   display: none;
 }
 
-::view-transition-new(site-header) {
+::view-transition-new(nav-capsule),
+::view-transition-new(nav-search) {
   animation: none;
 }
 
-/* In flight the pill paints above the header snapshot; blending keeps the
-   link labels readable through it instead of covered by it. */
+/* In flight the concentric pill paints above the glass capsule; blending keeps
+   the link labels readable through it instead of covered by it. */
 ::view-transition-group(nav-pill) {
   animation-duration: 240ms;
   animation-timing-function: var(--ease-glide);
@@ -49,8 +50,9 @@
 }
 
 /* Signature radial theme reveal: everything joins one root snapshot so the
-   expanding circle sweeps cleanly across the header and page together. */
-html.theme-switching .site-header,
+   expanding circle sweeps cleanly across the floating glass controls too. */
+html.theme-switching .site-nav,
+html.theme-switching .cmd-trigger,
 html.theme-switching .nav-pill {
   view-transition-name: none;
 }
@@ -82,7 +84,7 @@ html.theme-switching::view-transition-new(root) {
     display: block;
     position: fixed;
     inset: 0 0 auto;
-    z-index: 11;
+    z-index: 12;
     height: 3px;
     background: var(--accent);
     transform: scaleX(0);

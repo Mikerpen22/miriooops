@@ -6,17 +6,19 @@
       <button type="button" class="bar-title" aria-label="{{ .Title }}, back to top" inert>{{ .Title }}</button>
       {{ end }}
     </div>
-    <nav class="site-nav" aria-label="Main">
-      {{ range .Site.Menus.main }}
-        {{ $exact := $.IsMenuCurrent "main" . }}
-        {{ $current := or $exact (eq $.FirstSection .Page) }}
-        <a href="{{ .URL | relURL }}"{{ if $current }} aria-current="{{ cond $exact "page" "true" }}"{{ end }}>{{ if $current }}<span class="nav-pill" aria-hidden="true"></span>{{ end }}{{ .Name | lower }}</a>
-      {{ end }}
-    </nav>
-    <div class="nav-actions">
+    <div class="nav-dock">
+      <nav class="site-nav" aria-label="Main">
+        {{ range .Site.Menus.main }}
+          {{ $exact := $.IsMenuCurrent "main" . }}
+          {{ $current := or $exact (eq $.FirstSection .Page) }}
+          <a href="{{ .URL | relURL }}"{{ if $current }} aria-current="{{ cond $exact "page" "true" }}"{{ end }}>{{ if $current }}<span class="nav-pill" aria-hidden="true"></span>{{ end }}{{ .Name }}</a>
+        {{ end }}
+      </nav>
       <button class="icon-button cmd-trigger" type="button" aria-label="Search (⌘K)" title="Search (⌘K)">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
       </button>
+    </div>
+    <div class="nav-actions">
       <a class="icon-button" href="https://github.com/Mikerpen22" rel="me noopener noreferrer" target="_blank" aria-label="Visit Michael Shih on GitHub (opens in a new tab)" title="GitHub">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2C6.477 2 2 6.589 2 12.253c0 4.53 2.865 8.372 6.839 9.73.5.095.683-.223.683-.496 0-.244-.009-.89-.014-1.748-2.782.619-3.369-1.372-3.369-1.372-.455-1.186-1.11-1.502-1.11-1.502-.908-.637.069-.624.069-.624 1.004.073 1.532 1.058 1.532 1.058.892 1.568 2.341 1.115 2.912.853.091-.664.349-1.115.635-1.372-2.22-.26-4.555-1.14-4.555-5.073 0-1.12.389-2.035 1.029-2.752-.103-.261-.446-1.307.098-2.725 0 0 .84-.276 2.75 1.051A9.32 9.32 0 0 1 12 6.887c.85.004 1.705.117 2.504.344 1.91-1.327 2.748-1.051 2.748-1.051.546 1.418.203 2.464.1 2.725.64.717 1.027 1.632 1.027 2.752 0 3.943-2.34 4.81-4.568 5.065.359.32.678.951.678 1.917 0 1.384-.012 2.5-.012 2.84 0 .276.18.596.688.495C19.138 20.62 22 16.78 22 12.253 22 6.59 17.523 2 12 2Z"/></svg>
       </a>

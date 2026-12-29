@@ -1,47 +1,36 @@
-/* Scroll-edge material: content blurs as it slides under the bar, and the
-   blur fades out over the bottom --space-3, so the bar needs no border or
-   shadow. The material sits on the header itself (not a child) because the
-   header carries a view-transition-name, which would cut a child's blur off
-   from the page. The negative margin keeps the fade zone out of the flow. */
+/* Soft top gradient scrim keeps the brand and docked post title legible over
+   scrolling text without making .site-header a backdrop root, so the floating
+   Liquid Glass capsule and search orb inside it blur the real page underneath. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  margin-bottom: calc(-1 * var(--space-3));
-  padding-bottom: var(--space-3);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-3)), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-3)), transparent);
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-bottom: var(--space-4);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    var(--bg) 58%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 74%,
+    color-mix(in srgb, var(--bg) 34%, transparent) 90%,
+    transparent 100%
+  );
   pointer-events: none;
-  view-transition-name: site-header;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .site-header {
-    background: var(--bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* The name never shrinks under its own text; on phones, name + icon actions
-   share row 1 and the section links get a full-width row 2 underneath. */
 .bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-3);
-  min-height: var(--header-height);
-  padding-block: var(--space-2);
+  gap: var(--space-3);
+  min-height: calc(var(--header-height) + var(--space-1));
+  padding-block: 10px var(--space-2);
   pointer-events: auto;
 }
 
 /* Site name and docked post title share one slot. The outgoing label leaves
    upward first, then the incoming one rises in, so they never overlap. The
-   title is size-contained so its length never widens the slot or wraps the
-   nav; it takes whatever room the row has and ellipsizes. */
+   title is size-contained so its length never pushes the floating capsule;
+   it takes whatever room the slot has and ellipsizes. */
 .bar-start {
   display: grid;
   flex: 1 1 0%;
@@ -102,40 +91,115 @@
   opacity: 0.7;
 }
 
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
+/* ── Floating Liquid Glass Navigation (iOS 26 / Flighty grammar) ── */
+.nav-dock {
+  display: inline-flex;
   align-items: center;
-  margin-left: auto;
-  font-size: var(--fs-meta);
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.site-nav,
+.cmd-trigger {
+  --glass-bg: light-dark(rgb(255 255 255 / 0.78), rgb(24 24 24 / 0.82));
+  --glass-border: light-dark(rgb(17 17 17 / 0.08), rgb(255 255 255 / 0.11));
+  --glass-rim: light-dark(rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.12));
+  --glass-shadow: light-dark(
+    0 8px 24px -10px rgb(0 0 0 / 0.14),
+    0 10px 28px -10px rgb(0 0 0 / 0.65)
+  );
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    var(--glass-shadow),
+    0 1px 2px rgb(0 0 0 / 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+@supports not (color: light-dark(#000, #fff)) {
+  .site-nav,
+  .cmd-trigger {
+    --glass-bg: rgb(255 255 255 / 0.8);
+    --glass-border: rgb(17 17 17 / 0.08);
+    --glass-rim: rgb(255 255 255 / 0.88);
+    --glass-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.14);
+  }
+
+  :root[data-theme="dark"] .site-nav,
+  :root[data-theme="dark"] .cmd-trigger {
+    --glass-bg: rgb(28 28 28 / 0.84);
+    --glass-border: rgb(255 255 255 / 0.11);
+    --glass-rim: rgb(255 255 255 / 0.12);
+    --glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.65);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav,
+  .cmd-trigger {
+    background: var(--fill);
+    border-color: var(--line);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.site-nav {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  view-transition-name: nav-capsule;
 }
 
 .site-nav a {
   position: relative;
   isolation: isolate;
-  padding: 6px 12px;
+  padding: 7px 13px;
+  border-radius: 999px;
   color: var(--text-2);
+  font-weight: var(--weight-text);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-nav a[aria-current] {
   color: var(--text);
+  font-weight: var(--weight-strong);
 }
 
-/* Named so it slides from the old section to the new one on navigation. */
+/* Concentric inner pill glides between destinations across pages. */
 .nav-pill {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 999px;
-  background: var(--fill);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   view-transition-name: nav-pill;
+}
+
+:root[data-theme="dark"] .nav-pill {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.cmd-trigger {
+  width: 38px;
+  height: 38px;
+  color: var(--text);
+  view-transition-name: nav-search;
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  margin-left: calc(-1 * var(--space-2));
+  gap: 2px;
+  flex-shrink: 0;
+  margin-right: -6px;
 }
 
 .icon-button {
@@ -152,8 +216,24 @@
   transition: transform var(--press);
 }
 
+/* Re-assert glass button sizing & border after base .icon-button rule. */
+.icon-button.cmd-trigger {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .icon-button.cmd-trigger {
+    background: var(--fill);
+    border-color: var(--line);
+  }
+}
+
 .icon-button:active:not(:focus-visible) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .theme-toggle svg {
@@ -336,29 +416,46 @@
   .site-footer a:hover {
     color: var(--text);
   }
+
+  .icon-button.cmd-trigger:hover {
+    border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  }
 }
 
-/* Phones: name + action buttons on row 1, section links cleanly flush-left on row 2. */
-@media (max-width: 600px) {
+/* Mobile: slim single-row top bar + thumb-zone floating Liquid Glass dock
+   with split circular search orb (iOS 26 / Flighty bottom bar grammar). */
+@media (max-width: 680px) {
   .bar {
-    row-gap: var(--space-1);
+    min-height: 52px;
     padding-block: var(--space-2);
   }
 
-  .bar-start {
-    order: 1;
-  }
-
-  .nav-actions {
-    order: 2;
-    margin-left: 0;
-    margin-right: -6px;
+  .nav-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 15;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    pointer-events: auto;
   }
 
   .site-nav {
-    order: 3;
-    flex: 1 0 100%;
-    margin-left: -12px;
+    padding: 4px;
+  }
+
+  .site-nav a {
+    padding: 9px 13px;
+  }
+
+  .icon-button.cmd-trigger {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .site-footer {
+    padding-bottom: calc(var(--space-6) + 74px);
   }
 }
 
@@ -367,11 +464,22 @@
     --gutter: 16px;
   }
 
-  .site-nav {
-    margin-left: -8px;
+  .site-nav a {
+    padding: 9px 11px;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav-dock {
+    gap: 6px;
   }
 
   .site-nav a {
-    padding-inline: 8px;
+    padding: 8px 8px;
+  }
+
+  .icon-button.cmd-trigger {
+    width: 42px;
+    height: 42px;
   }
 }
