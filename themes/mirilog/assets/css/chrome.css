@@ -91,22 +91,30 @@
   opacity: 0.7;
 }
 
-/* ── Floating Liquid Glass Navigation (iOS 26 / Flighty grammar) ── */
+/* ── Living Liquid Glass Navigation (iOS 26 / Flighty Dynamic Island) ── */
 .nav-dock {
+  position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
   flex-shrink: 0;
 }
 
-.site-nav,
-.cmd-trigger {
+.nav-dock-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-capsule,
+.cmd-trigger,
+.island-panel {
   --glass-bg: light-dark(rgb(255 255 255 / 0.78), rgb(24 24 24 / 0.82));
-  --glass-border: light-dark(rgb(17 17 17 / 0.08), rgb(255 255 255 / 0.11));
-  --glass-rim: light-dark(rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.12));
+  --glass-border: light-dark(rgb(17 17 17 / 0.08), rgb(255 255 255 / 0.12));
+  --glass-rim: light-dark(rgb(255 255 255 / 0.90), rgb(255 255 255 / 0.15));
   --glass-shadow: light-dark(
-    0 8px 24px -10px rgb(0 0 0 / 0.14),
-    0 10px 28px -10px rgb(0 0 0 / 0.65)
+    0 10px 28px -10px rgb(0 0 0 / 0.16),
+    0 12px 32px -10px rgb(0 0 0 / 0.68)
   );
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -114,31 +122,34 @@
     inset 0 1px 0 var(--glass-rim),
     var(--glass-shadow),
     0 1px 2px rgb(0 0 0 / 0.06);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.85);
+  backdrop-filter: blur(22px) saturate(1.85);
 }
 
 @supports not (color: light-dark(#000, #fff)) {
-  .site-nav,
-  .cmd-trigger {
-    --glass-bg: rgb(255 255 255 / 0.8);
+  .nav-capsule,
+  .cmd-trigger,
+  .island-panel {
+    --glass-bg: rgb(255 255 255 / 0.82);
     --glass-border: rgb(17 17 17 / 0.08);
-    --glass-rim: rgb(255 255 255 / 0.88);
-    --glass-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.14);
+    --glass-rim: rgb(255 255 255 / 0.9);
+    --glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.16);
   }
 
-  :root[data-theme="dark"] .site-nav,
-  :root[data-theme="dark"] .cmd-trigger {
-    --glass-bg: rgb(28 28 28 / 0.84);
-    --glass-border: rgb(255 255 255 / 0.11);
-    --glass-rim: rgb(255 255 255 / 0.12);
-    --glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.65);
+  :root[data-theme="dark"] .nav-capsule,
+  :root[data-theme="dark"] .cmd-trigger,
+  :root[data-theme="dark"] .island-panel {
+    --glass-bg: rgb(24 24 24 / 0.84);
+    --glass-border: rgb(255 255 255 / 0.12);
+    --glass-rim: rgb(255 255 255 / 0.15);
+    --glass-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.68);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-nav,
-  .cmd-trigger {
+  .nav-capsule,
+  .cmd-trigger,
+  .island-panel {
     background: var(--fill);
     border-color: var(--line);
     box-shadow: none;
@@ -147,28 +158,119 @@
   }
 }
 
-.site-nav {
+/* Specular pointer caustic along the glass surface (desktop fine pointer). */
+.glass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    110px circle at var(--mx, 50%) var(--my, 50%),
+    light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.20)),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-capsule:hover > .glass-sheen,
+  .cmd-trigger:hover > .glass-sheen {
+    opacity: 1;
+  }
+}
+
+.nav-capsule[data-dragging="true"] > .glass-sheen {
+  opacity: 1;
+}
+
+.nav-capsule {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  height: 38px;
   padding: 3px;
   border-radius: 999px;
+  overflow: hidden;
   font-size: var(--fs-small);
   line-height: 1.25;
+  touch-action: pan-y;
   view-transition-name: nav-capsule;
+  transition: width 320ms var(--ease-glide);
+}
+
+.nav-capsule[data-dragging="true"],
+.nav-capsule[data-scrubbing="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Spring-driven refractive lens for 1:1 drag scrubbing & momentum flicks. */
+.nav-lens {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform, width;
+  transition: opacity 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+:root[data-theme="dark"] .nav-lens {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.nav-capsule[data-spring-lens="true"] .nav-lens {
+  opacity: 1;
+}
+
+.nav-capsule[data-dragging="true"] .nav-lens {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    0 4px 12px -4px rgb(0 0 0 / 0.24);
+}
+
+:root[data-theme="dark"] .nav-capsule[data-dragging="true"] .nav-lens {
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+
+.nav-capsule[data-spring-lens="true"] .nav-pill {
+  opacity: 0;
+}
+
+.site-nav {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
 }
 
 .site-nav a {
   position: relative;
   isolation: isolate;
-  padding: 7px 13px;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 13px;
   border-radius: 999px;
   color: var(--text-2);
   font-weight: var(--weight-text);
   text-decoration: none;
   white-space: nowrap;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.site-nav a[aria-current] {
+.site-nav a[aria-current],
+.site-nav a[data-preview="true"] {
   color: var(--text);
   font-weight: var(--weight-strong);
 }
@@ -187,11 +289,301 @@
   background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
+/* ── Reading Island, Finisher Island & Inline Search views ── */
+.island-reading,
+.island-finisher,
+.island-search {
+  position: relative;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.island-reading {
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.island-ring-wrap {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.island-ring {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-90deg);
+}
+
+.island-ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.2;
+}
+
+.island-ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 53.41;
+  stroke-dashoffset: 53.41;
+}
+
+.island-chapter {
+  max-width: 185px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--weight-strong);
+  color: var(--text);
+}
+
+.island-pct {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.island-chevron {
+  flex-shrink: 0;
+  color: var(--text-2);
+  transition: transform 200ms var(--ease-out);
+}
+
+.island-reading[aria-expanded="true"] .island-chevron {
+  transform: rotate(180deg);
+}
+
+.island-reading[data-no-toc="true"] .island-chevron {
+  display: none;
+}
+
+.island-finisher {
+  padding: 0 12px 0 10px;
+}
+
+.island-check {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.island-next,
+.island-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.island-next-k {
+  color: var(--text-2);
+  font-weight: var(--weight-text);
+}
+
+.island-next-t {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-search {
+  width: 100%;
+  padding: 0 6px 0 10px;
+}
+
+.island-search-icon {
+  flex-shrink: 0;
+  color: var(--text-2);
+}
+
+.island-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-meta);
+  outline: none;
+}
+
+.island-search-input::placeholder {
+  color: var(--text-2);
+}
+
+.island-esc {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* Mode visibility */
+.nav-capsule[data-mode="reading"] .site-nav,
+.nav-capsule[data-mode="finisher"] .site-nav,
+.nav-capsule[data-mode="search"] .site-nav {
+  display: none;
+}
+
+.nav-capsule[data-mode="reading"] .nav-lens,
+.nav-capsule[data-mode="finisher"] .nav-lens,
+.nav-capsule[data-mode="search"] .nav-lens {
+  opacity: 0;
+}
+
+.nav-capsule[data-mode="reading"] .island-reading { display: inline-flex; }
+.nav-capsule[data-mode="finisher"] .island-finisher { display: inline-flex; }
+.nav-capsule[data-mode="search"] .island-search { display: flex; }
+
+/* Suppress top hairline bar when the Reading Island ring is active so only one
+   progress indicator appears on screen. */
+html[data-island-progress="true"] .read-progress {
+  opacity: 0;
+}
+
+/* ── Blooming Glass Panel (TOC & Inline Search Results) ── */
+.island-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: min(336px, calc(100vw - 24px));
+  max-height: min(52vh, 22rem);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top center;
+  transform: translateX(-50%) translateY(-6px) scale(0.96);
+  transition:
+    opacity 170ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.island-panel[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.island-panel-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  padding: 8px 10px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.island-panel-item[data-depth="3"] {
+  padding-left: 20px;
+}
+
+.island-panel-item[aria-current="true"],
+.island-panel-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+
+:root[data-theme="dark"] .island-panel-item[aria-current="true"],
+:root[data-theme="dark"] .island-panel-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.island-panel-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.island-panel-meta {
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.island-panel-sep {
+  height: 1px;
+  margin: 4px 10px;
+  background: var(--glass-border);
+}
+
+.island-panel-empty {
+  padding: var(--space-4) var(--space-3);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* ── Split Circular Glass Orb (Search ↔ Close) ── */
 .cmd-trigger {
+  position: relative;
+  overflow: hidden;
   width: 38px;
   height: 38px;
   color: var(--text);
   view-transition-name: nav-search;
+}
+
+.cmd-trigger svg {
+  grid-area: 1 / 1;
+  transition: opacity 120ms ease, transform 180ms var(--ease-out);
+}
+
+.cmd-trigger .orb-close {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.8);
+}
+
+.cmd-trigger[data-search-open="true"] .orb-search {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.cmd-trigger[data-search-open="true"] .orb-close {
+  opacity: 1;
+  transform: none;
 }
 
 .nav-actions {
@@ -233,7 +625,7 @@
 }
 
 .icon-button:active:not(:focus-visible) {
-  transform: scale(0.96);
+  transform: scale(0.94);
 }
 
 .theme-toggle svg {
@@ -252,7 +644,7 @@
   transform: rotate(-30deg) scale(0.9);
 }
 
-/* ── Command Palette (⌘K) ────────────────────── */
+/* ── Command Palette (⌘K / / keyboard instant modal) ── */
 .cmd-dialog {
   width: min(34rem, calc(100vw - 2 * var(--space-3)));
   max-width: none;
@@ -413,8 +805,13 @@
 @media (hover: hover) and (pointer: fine) {
   .site-nav a:hover,
   .icon-button:hover,
-  .site-footer a:hover {
+  .site-footer a:hover,
+  .island-panel-item:hover {
     color: var(--text);
+  }
+
+  .island-panel-item:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
   }
 
   .icon-button.cmd-trigger:hover {
@@ -422,8 +819,8 @@
   }
 }
 
-/* Mobile: slim single-row top bar + thumb-zone floating Liquid Glass dock
-   with split circular search orb (iOS 26 / Flighty bottom bar grammar). */
+/* Mobile: slim single-row top bar + thumb-zone Living Liquid Glass dock
+   with upward-blooming Glass TOC / Search panel (iOS 26 / Flighty grammar). */
 @media (max-width: 680px) {
   .bar {
     min-height: 52px;
@@ -440,18 +837,40 @@
     pointer-events: auto;
   }
 
-  .site-nav {
+  .nav-capsule {
+    height: 44px;
     padding: 4px;
+    max-width: calc(100vw - 76px);
+  }
+
+  .nav-lens {
+    top: 4px;
+    bottom: 4px;
   }
 
   .site-nav a {
-    padding: 9px 13px;
+    padding: 0 13px;
+  }
+
+  .island-chapter {
+    max-width: 195px;
+  }
+
+  .island-next-t {
+    max-width: 195px;
   }
 
   .icon-button.cmd-trigger {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
+  }
+
+  .island-panel {
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform-origin: bottom center;
+    transform: translateX(-50%) translateY(6px) scale(0.96);
   }
 
   .site-footer {
@@ -465,17 +884,34 @@
   }
 
   .site-nav a {
-    padding: 9px 11px;
+    padding: 0 11px;
+  }
+
+  .island-chapter {
+    max-width: 175px;
+  }
+
+  .island-next-t {
+    max-width: 175px;
   }
 }
 
 @media (max-width: 340px) {
-  .nav-dock {
+  .nav-dock-row {
     gap: 6px;
   }
 
+  .nav-capsule {
+    max-width: calc(100vw - 70px);
+  }
+
   .site-nav a {
-    padding: 8px 8px;
+    padding: 0 8px;
+  }
+
+  .island-chapter,
+  .island-next-t {
+    max-width: 112px;
   }
 
   .icon-button.cmd-trigger {

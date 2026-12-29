@@ -1,3 +1,5 @@
+import { initNavIsland } from './nav-island.js';
+
 (() => {
   // iOS Safari applies :active only when something listens for touches.
   document.addEventListener('touchstart', () => {}, { passive: true });
@@ -103,12 +105,11 @@
     }, { passive: true, capture: true });
   }
 
-  // Command Palette (⌘K / /): 0ms open via keyboard, lazy-loaded static index.
+  // Shared Search Index + Scoring (used by both ⌘K instant modal & inline Glass Search Morph)
   const dlg = document.querySelector('.cmd-dialog');
   const input = dlg.querySelector('.cmd-input');
   const list = dlg.querySelector('.cmd-results');
   const empty = dlg.querySelector('.cmd-empty');
-  const trigger = document.querySelector('.cmd-trigger');
   const indexUrl = dlg.dataset.index || '/index.json';
   let indexData = null, fetchPromise = null, activeIdx = 0, flatItems = [], downOnBackdrop = false;
 
@@ -144,7 +145,7 @@
     return 30;
   }
 
-  function render(qRaw) {
+  function queryEntries(qRaw) {
     const q = qRaw.trim().toLowerCase();
     const tokens = q ? q.split(/\s+/) : [];
     const entries = [];
@@ -165,12 +166,12 @@
 
     const actions = [
       { k: 'action', t: root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', m: 'theme', run: () => flipTheme(toggle) },
-      { k: 'action', t: 'Copy current page link', m: 'clipboard', keepOpen: true, run: async (li) => {
-        const meta = li?.querySelector('.cmd-meta');
+      { k: 'action', t: 'Copy current page link', m: 'clipboard', keepOpen: true, run: async (el, closeFn) => {
+        const meta = el?.querySelector('.cmd-meta, .island-panel-meta');
         try {
           await navigator.clipboard.writeText(location.href);
           if (meta) meta.textContent = 'copied';
-          setTimeout(() => dlg.close(), 350);
+          setTimeout(() => (closeFn ? closeFn() : dlg.close()), 350);
         } catch {
           if (meta) meta.textContent = 'failed';
         }
@@ -182,11 +183,15 @@
     }
 
     entries.sort((a, b) => b._s - a._s);
-    flatItems = entries.slice(0, q ? 12 : 8);
+    return { items: entries.slice(0, q ? 12 : 8), loading: indexData === null && fetchPromise !== null };
+  }
+
+  function render(qRaw) {
+    const { items, loading } = queryEntries(qRaw);
+    flatItems = items;
     activeIdx = 0;
 
     list.innerHTML = '';
-    const loading = indexData === null && fetchPromise !== null;
     empty.hidden = loading || flatItems.length > 0;
     flatItems.forEach((item, i) => {
       const li = document.createElement('li');
@@ -236,7 +241,9 @@
     else location.href = item.u;
   }
 
+  let islandApi = null;
   async function openCmd(instant) {
+    islandApi?.closeOverlays();
     if (dlg.open) { dlg.close(); return; }
     dlg.toggleAttribute('data-instant', Boolean(instant));
     input.value = '';
@@ -251,9 +258,6 @@
     }
   }
 
-  trigger?.addEventListener('pointerenter', loadIndex, { once: true });
-  trigger?.addEventListener('focus', loadIndex, { once: true });
-  trigger?.addEventListener('click', () => openCmd(false));
   input.addEventListener('input', () => render(input.value));
   input.addEventListener('keydown', (ev) => {
     if (ev.isComposing || ev.keyCode === 229) return;
@@ -277,4 +281,7 @@
       }
     }
   });
+
+  // Boot the Living Liquid Glass bar (elastic lens, Reading Island, inline search morph)
+  islandApi = initNavIsland({ loadIndex, queryEntries, flipTheme, toggleBtn: toggle, reduced });
 })();

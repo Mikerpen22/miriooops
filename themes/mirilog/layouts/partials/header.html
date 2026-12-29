@@ -1,22 +1,70 @@
+{{- $isPost := and .IsPage (eq .Section "posts") -}}
+{{- $nextPost := "" -}}
+{{- if $isPost -}}
+  {{- $posts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $newer := "" -}}{{- $older := "" -}}
+  {{- range $i, $p := $posts -}}
+    {{- if eq $p.RelPermalink $.RelPermalink -}}
+      {{- if gt $i 0 -}}{{- $newer = index $posts (sub $i 1) -}}{{- end -}}
+      {{- if lt (add $i 1) (len $posts) -}}{{- $older = index $posts (add $i 1) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $nextPost = or $older $newer -}}
+{{- end -}}
 <header class="site-header">
   <div class="wrap bar">
     <div class="bar-start">
       <a href="{{ "/" | relURL }}" class="site-name">{{ .Site.Params.siteName | default .Site.Title }}</a>
-      {{ if and .IsPage (eq .Section "posts") }}
+      {{ if $isPost }}
       <button type="button" class="bar-title" aria-label="{{ .Title }}, back to top" inert>{{ .Title }}</button>
       {{ end }}
     </div>
     <div class="nav-dock">
-      <nav class="site-nav" aria-label="Main">
-        {{ range .Site.Menus.main }}
-          {{ $exact := $.IsMenuCurrent "main" . }}
-          {{ $current := or $exact (eq $.FirstSection .Page) }}
-          <a href="{{ .URL | relURL }}"{{ if $current }} aria-current="{{ cond $exact "page" "true" }}"{{ end }}>{{ if $current }}<span class="nav-pill" aria-hidden="true"></span>{{ end }}{{ .Name }}</a>
-        {{ end }}
-      </nav>
-      <button class="icon-button cmd-trigger" type="button" aria-label="Search (⌘K)" title="Search (⌘K)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
-      </button>
+      <div class="nav-dock-row">
+        <div class="nav-capsule" data-mode="tabs"{{ if $isPost }} data-post="true"{{ end }}>
+          <span class="glass-sheen" aria-hidden="true"></span>
+          <span class="nav-lens" aria-hidden="true"></span>
+          <nav class="site-nav" aria-label="Main">
+            {{ range .Site.Menus.main }}
+              {{ $exact := $.IsMenuCurrent "main" . }}
+              {{ $current := or $exact (eq $.FirstSection .Page) }}
+              <a href="{{ .URL | relURL }}" draggable="false"{{ if $current }} aria-current="{{ cond $exact "page" "true" }}"{{ end }}>{{ if $current }}<span class="nav-pill" aria-hidden="true"></span>{{ end }}{{ .Name }}</a>
+            {{ end }}
+          </nav>
+          {{ if $isPost }}
+          <button type="button" class="island-reading" aria-expanded="false" aria-controls="island-panel" aria-label="Reading progress and chapters" inert>
+            <span class="island-ring-wrap" aria-hidden="true">
+              <svg class="island-ring" viewBox="0 0 22 22">
+                <circle class="island-ring-track" cx="11" cy="11" r="8.5"/>
+                <circle class="island-ring-fill" cx="11" cy="11" r="8.5"/>
+              </svg>
+            </span>
+            <span class="island-chapter">{{ .Title }}</span>
+            <span class="island-pct">0%</span>
+            <svg class="island-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="island-finisher" inert>
+            <svg class="island-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            {{ with $nextPost }}
+            <a class="island-next" href="{{ .RelPermalink }}"><span class="island-next-k">Next:</span> <span class="island-next-t">{{ .Title }}</span> <span aria-hidden="true">&rarr;</span></a>
+            {{ else }}
+            <button type="button" class="island-top-btn">Back to top <span aria-hidden="true">&uarr;</span></button>
+            {{ end }}
+          </div>
+          {{ end }}
+          <div class="island-search" inert>
+            <svg class="island-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+            <input class="island-search-input" type="text" inputmode="search" placeholder="Jump to post, project, or section…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search site" aria-expanded="false" aria-autocomplete="list" aria-controls="island-panel">
+            <button type="button" class="island-esc" aria-label="Close search">esc</button>
+          </div>
+        </div>
+        <button class="icon-button cmd-trigger" type="button" aria-label="Search (⌘K)" title="Search (⌘K)" aria-expanded="false" aria-controls="island-panel">
+          <span class="glass-sheen" aria-hidden="true"></span>
+          <svg class="orb-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+          <svg class="orb-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="island-panel" id="island-panel" data-open="false" role="region" aria-label="Navigation menu" inert></div>
     </div>
     <div class="nav-actions">
       <a class="icon-button" href="https://github.com/Mikerpen22" rel="me noopener noreferrer" target="_blank" aria-label="Visit Michael Shih on GitHub (opens in a new tab)" title="GitHub">

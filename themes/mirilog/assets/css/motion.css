@@ -51,7 +51,7 @@
 
 /* Signature radial theme reveal: everything joins one root snapshot so the
    expanding circle sweeps cleanly across the floating glass controls too. */
-html.theme-switching .site-nav,
+html.theme-switching .nav-capsule,
 html.theme-switching .cmd-trigger,
 html.theme-switching .nav-pill {
   view-transition-name: none;
@@ -89,6 +89,7 @@ html.theme-switching::view-transition-new(root) {
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: 0 50%;
+    transition: opacity 180ms ease;
     animation: progress linear both;
     animation-timeline: scroll(root);
   }
@@ -104,6 +105,9 @@ html.theme-switching::view-transition-new(root) {
 
   .bar-start > *,
   .theme-toggle:not(:focus-visible) svg,
+  .cmd-trigger svg,
+  .island-chevron,
+  .island-panel,
   .toc-indicator,
   .toc-mobile-chevron,
   .fn-popover,
@@ -112,8 +116,16 @@ html.theme-switching::view-transition-new(root) {
     transition-property: opacity;
   }
 
+  .nav-capsule {
+    transition: none;
+  }
+
   .site-header[data-docked] .site-name,
   .bar-title,
+  .cmd-trigger .orb-close,
+  .cmd-trigger[data-search-open="true"] .orb-search,
+  .island-panel,
+  .island-panel[data-open="true"],
   .fn-popover,
   .cc-check,
   .code-copy[data-copied] .cc-copy,
@@ -122,6 +134,11 @@ html.theme-switching::view-transition-new(root) {
   :root[data-theme="dark"] .icon-moon,
   :root:not([data-theme="dark"]) .icon-sun {
     transform: none;
+  }
+
+  .island-panel,
+  .island-panel[data-open="true"] {
+    transform: translateX(-50%);
   }
 
   .cmd-dialog[open]:not([data-instant]) {

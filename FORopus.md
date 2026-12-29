@@ -445,14 +445,25 @@ controls appear).
 - **FLIP image zoom lightbox (`js/lightbox.js`):** clicking or pressing Enter on
   any diagram animates smoothly from its on-screen rectangle using the already
   decoded image first, then seamlessly upgrades to high-res WebP after decode.
-- **iOS 26 Floating Liquid Glass navigation:** Top-bar destinations live inside
-  a translucent glass capsule with a light-catching specular rim, concentric
-  gliding `.nav-pill`, and a split circular glass search orb (Flighty v4.7 /
-  Muse / iOS 26 grammar). On screens `≤680px`, the top bar collapses to a
-  single slim row while the glass capsule and search orb anchor to the bottom
-  thumb zone with safe-area padding—keeping `view-transition-name` on the
-  glass elements themselves (never on `.site-header`) so `backdrop-filter`
-  blurs the real scrolling page underneath.
+- **Living Liquid Glass Navigation (`js/nav-island.js`):** A context-aware
+  floating glass bar inspired by iOS 26 Liquid Glass and Flighty's Dynamic
+  Island, anchored top-center on desktop (`>680px`) and in the bottom thumb
+  zone on mobile (`≤680px`):
+  - **Elastic drag-scrub lens:** Press and drag horizontally across tabs for
+    1:1 refractive lens tracking with a real damped spring solver, velocity
+    squash/stretch, Apple `rubberband()` edge resistance, momentum flick
+    projection (with a 55 ms `UIPanGestureRecognizer`-style velocity expiry so
+    pausing before release never overshoots), and native `dragstart` prevention.
+  - **Smart Reading & Finisher Island (posts):** Scrolling into an essay morphs
+    the capsule into a live circular progress ring + active section title +
+    tabular `%`; tapping blooms a Liquid Glass Table of Contents directly out
+    of the bar (downward on desktop, upward on mobile), dragging horizontally
+    scrubs the essay at 60 fps like a timeline, scrolling up restores the tabs,
+    and reaching the end morphs into a one-tap `Next: <post> →` Finisher.
+  - **Inline Glass Search Morph:** Clicking/tapping the split circular search
+    orb morphs the capsule in-place into a live search field (`🔍 ↔ ✕`) with
+    results blooming right from the bar, while `⌘K` / `/` keeps `0 ms` instant
+    modal opening for keyboard users.
 - **Mobile TOC, adjacent post navigation, and Craft details:** quiet "On this
   page" disclosure on `<75em` viewports, chronological Newer/Older post links,
   zero-CLS CSS Grid on `/tags/` (raw CLS `0.03464 → 0.00003`, **1,155× less
