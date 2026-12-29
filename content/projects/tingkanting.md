@@ -46,15 +46,19 @@ We stepped back and mocked three calm, light-paper directions side by side befor
 ![Three round-one UI directions for 停看聽 comparing the raised-hand speech bubble, proofreader pen, and Taiwan blue magpie on Home and Verdict screens](/images/projects/tingkanting-directions.webp)
 {{< /gallery >}}
 
-The raised hand won because the app's name gave us the entire character in one shape: the hand is 停 (stop), the eyes are 看 (look), and the speech bubble is 聽 (listen). Drawn in code (`PalmShape`), that single vector serves as the icon, greeting, thinking pause, and verdict across the app, widget, share sheet, and Siri card. When a scam is found, the calm blue bubble turns red and springs open into a stop hand over 320 ms (or fades gently under Reduce Motion).
+The raised hand won because the app's name gave us the entire character in one shape: the hand is 停 (stop), the eyes are 看 (look), and the speech bubble is 聽 (listen). Drawn in code (`PalmShape`), that single vector serves as the icon, greeting, thinking pause, and verdict across the app, widget, share sheet, and Siri card. When a scam is found, the color switches at once so blue never fades through meaningless purple, the middle finger leads as all five fingers spring open into a stop hand, and the suspicious host highlights in place. Under Reduce Motion, the transition fades cleanly instead of moving.
 
-{{< gallery cols="1" caption="320 ms verdict transition from calm listening bubble to raised stop hand." >}}
-![Frame-by-frame animation strip showing the blue speech bubble turning red and opening five fingers over 320 milliseconds](/images/projects/tingkanting-gesture.webp)
-{{< /gallery >}}
+{{< video src="/images/projects/tingkanting-verdict.mp4" poster="/images/projects/tingkanting-verdict-poster.webp" label="Animation of the calm blue speech bubble scanning a fake Taipower phishing SMS, then snapping red into the five-finger stop hand and highlighting taipower-tw.top" >}}
 
 ## The picture is the button
 
-The interface follows one rule: show first, say when asked. A panicked elder on a live call will not read eleven full sentences, but they can spot the picture of a bank card or a crossed-out family icon in under a second.
+The interface follows one rule: show first, say when asked. A panicked elder on a live call will not read eleven full sentences, but they can spot a ringing handset, a bank card, or a bandaged bubble in under a second.
+
+{{< video src="/images/projects/tingkanting-moods.mp4" poster="/images/projects/tingkanting-moods-poster.webp" label="The four 停看聽 Home tiles acting out their situations: scanning a message, ringing phone handset, skeptical head tilt, and bandaged wince" >}}
+
+- **Picture tiles with progressive detail.** Home presents four character scenes (收到訊息, 接到電話, 覺得怪怪的, 已經被騙了). Call and situation checklists pair each icon with two to five characters (帳戶涉案, 安全帳戶, 叫我保密). Tapping expands the full sentence. At Accessibility XL text sizes, tiles automatically switch to full-sentence rows, and VoiceOver always reads the full sentence.
+- **One set of signs, two ways in.** Both pasted messages/screenshots and call checklists feed the same 32 `Sign` definitions. Tapping 「叫我保密」 during a call triggers the exact same verdict logic as pasting those words from a text.
+- **Look at real screens at every size.** Reviewing simulator captures caught failures unit tests missed: the paste button went blank at Accessibility XL, the urgent action sat behind the tab bar on iPhone SE, and a 300-character message rendered as an empty grey box at XL text because the highlighter drew the whole block as one oversized bitmap.
 
 {{< gallery cols="3" >}}
 ![停看聽 Home screen with the raised hand greeting and four character tiles for messages, calls, suspicious situations, and post-loss rescue](/images/projects/tingkanting-home.webp)
@@ -63,10 +67,6 @@ The interface follows one rule: show first, say when asked. A panicked elder on 
 
 ![Call checklist turning red with Hang up now after tapping Tell me to keep it secret, alongside green 165 call and Ask family buttons](/images/projects/tingkanting-call.webp)
 {{< /gallery >}}
-
-- **Picture tiles with progressive detail.** Home presents four character scenes (收到訊息, 接到電話, 覺得怪怪的, 已經被騙了). Call and situation checklists pair each icon with two to five characters (帳戶涉案, 安全帳戶, 叫我保密). Tapping expands the full sentence. At Accessibility XL text sizes, tiles automatically switch to full-sentence rows, and VoiceOver always reads the full sentence.
-- **One set of signs, two ways in.** Both pasted messages/screenshots and call checklists feed the same 32 `Sign` definitions. Tapping 「叫我保密」 during a call triggers the exact same verdict logic as pasting those words from a text.
-- **Look at real screens at every size.** Reviewing simulator captures caught failures unit tests missed: the paste button went blank at Accessibility XL, the urgent action sat behind the tab bar on iPhone SE, and a 300-character message rendered as an empty grey box at XL text because the highlighter drew the whole block as one oversized bitmap.
 
 ## Show the tap, don't describe it
 

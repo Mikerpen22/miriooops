@@ -49,37 +49,41 @@ Roughly one in four new tasks failed in every round, and each round surfaced con
 
 A clean workout screen falls apart the moment a real gym gets messy: the squat rack is occupied, rest stretches too long, or your phone stays in a locker.
 
-{{< gallery cols="3" >}}
-![Mid-workout adjustment card after saying the rack is taken and only 30 minutes remain, showing swapped dumbbell lifts with Undo and Just today controls](/images/projects/fitter-change.webp)
+{{< video src="/images/projects/fitter-rest.mp4" poster="/images/projects/fitter-rest-poster.webp" label="Fitter's draining water rest timer with the floating partner and dual-layer wave mask flipping digits from dark to white as time drains" >}}
 
-![Rest timer drawn as a draining tank of blue water with the partner floating above a large 1:12 countdown and next set preview](/images/projects/fitter-rest.webp)
+- **A rest timer you can read from across the room.** The first build had a standard numeric countdown. Turning it into a tank of water that drains while your partner floats inside made rest legible from ten feet away. Two stacked copies of the text, masked by the rolling wave curve, flip digits from dark to white as the waterline passes, while motion sensors tilt the surface and eyes when you pick up the phone.
+- **Reversible changes in plain speech.** Common edits like "only 20 minutes" settle on device in under a millisecond through rules. Harder requests go to a language model and are checked against the athlete's own words before anything changes. You see a diff of what moved in or out, an **Undo** button, and a duration option ("Just today" or "From now on").
+- **Protecting sore joints by grammar, not blacklists.** A blacklist of pain words kept leaking ("fine-ish", "80% healed", "my elbow's been grumpy"). Crossing 100 complaint phrasings against every plan edit exposed over 4,000 cases where a sore joint was still trained or cleared. Switching to a strict whitelist for healing and grammatical roles for joints and lifts (`StandingGrammar`) brought dangerous readings in `fitter-lab pain` to 0 across 16,230 combinations.
+- **Camera onboarding instead of 25 checkboxes.** Walking around your gym with the camera reads printed machine labels immediately, waits for a second angle before trusting a shape, and puts uncertain machines at the top of a confirmation grid so one tap fixes them.
+- **Phone in the locker.** Every edit during a workout is an append-only `Session.Event` stamped by device and time. If you swap a lift on your phone and log sets on Apple Watch while disconnected, merging keeps the newer plan while rescuing every logged set and preserving any spared injuries.
+
+{{< gallery cols="2" >}}
+![Mid-workout adjustment card after saying the rack is taken and only 30 minutes remain, showing swapped dumbbell lifts with Undo and Just today controls](/images/projects/fitter-change.webp)
 
 ![Apple Watch logging Barbell row with plate breakdown while the paired iPhone rests inside a gym bag](/images/projects/fitter-watch.webp)
 {{< /gallery >}}
-
-- **Reversible changes in plain speech.** Common edits like "only 20 minutes" settle on device in under a millisecond through rules. Harder requests go to a language model and are checked against the athlete's own words before anything changes. You see a diff of what moved in or out, an **Undo** button, and a duration option ("Just today" or "From now on").
-- **Protecting sore joints by grammar, not blacklists.** A blacklist of pain words kept leaking ("fine-ish", "80% healed", "my elbow's been grumpy"). Crossing 100 complaint phrasings against every plan edit exposed over 4,000 cases where a sore joint was still trained or cleared. Switching to a strict whitelist for healing and grammatical roles for joints and lifts (`StandingGrammar`) brought dangerous readings in `fitter-lab pain` to 0 across 16,230 combinations.
-- **A rest timer you can read from across the room.** The first build had a standard numeric countdown. Turning it into a tank of water that drains while your partner floats inside made rest legible from ten feet away, with motion sensors tilting the water and eyes when you pick up the phone.
-- **Camera onboarding instead of 25 checkboxes.** Walking around your gym with the camera reads printed machine labels immediately, waits for a second angle before trusting a shape, and puts uncertain machines at the top of a confirmation grid so one tap fixes them.
-- **Phone in the locker.** Every edit during a workout is an append-only `Session.Event` stamped by device and time. If you swap a lift on your phone and log sets on Apple Watch while disconnected, merging keeps the newer plan while rescuing every logged set and preserving any spared injuries.
 
 ## One character across every surface
 
 The first training partner was a detailed 3D porcelain figure with a sculpted head. It felt busy and broke down at small sizes. Throwing all the 3D code away left a flat vector shape with two eyes that grows arms and legs when demonstrating a lift.
 
-{{< gallery cols="3" >}}
-![Grid of the flat vector training partner demonstrating barbell, dumbbell, kettlebell, jump-rope, bench, and rowing movements on the orange theme](/images/projects/fitter-moves.webp)
-
-![Progress answer to Is my squat getting stronger showing Up 18% in 11 weeks with the partner climbing the 221 lb strength curve](/images/projects/fitter-hill.webp)
-
-![Post-workout summary turning total lifted tonnage into the training partner lifting a yellow school bus](/images/projects/fitter-bus.webp)
-{{< /gallery >}}
+{{< video src="/images/projects/fitter-moves.mp4" poster="/images/projects/fitter-moves-poster.webp" label="Fitter's flat vector training partner animating back squat, barbell row, rowing machine, and stationary bike on the orange theme" >}}
 
 One codebase (`FitterUI/Figure`) draws all 313 movements across iPhone, iPad, Apple Watch, Widgets, Live Activities, and even the App Store posters, so the character never drifts between surfaces. To verify the drawings honestly, we stripped the exercise names from 52 stretches and cardio poses and asked blind readers what each showed; 47 passed on the first run, the misses were redrawn, and a test checks that no foot ever clips below the floor.
+
+The four tab icons come from the same vector system (`TabIcon`). iOS has no built-in way to animate a tab bar icon, so for 0.8 seconds after a tap Fitter feeds the tab bar a fresh frame: the dumbbell swings and its plates clank, the calendar days fill in one by one, the progress line climbs until its dot pops, and the tiny Exercises partner presses a bar while its eyes track whichever tab is active.
+
+{{< video src="/images/projects/fitter-tabs.mp4" poster="/images/projects/fitter-tabs-poster.webp" label="Fitter's custom tab bar animating Today, Plan, Progress, and Exercises in turn while the Exercises partner watches the selected tab" >}}
 
 Colors come from a single `Paint` table with blue and orange columns. Screens never hardcode white, black, or accent hex values. Because white text fails contrast on orange, the table automatically pairs orange fills with near-black ink, tints light and dark grounds slightly to match the chosen hue, and keeps the Watch pure black so the display meets the bezel.
 
 Progress follows the same honesty rules. Strength scores, weekly volume, and streaks are computed fresh from the workout log so nothing can go stale or disagree. A half-finished month compares against the same number of days last month, and total session volume turns abstract totals like 8,400 kg into something concrete, like lifting a bus.
+
+{{< gallery cols="2" >}}
+![Progress answer to Is my squat getting stronger showing Up 18% in 11 weeks with the partner climbing the 221 lb strength curve](/images/projects/fitter-hill.webp)
+
+![Post-workout summary turning total lifted tonnage into the training partner lifting a yellow school bus](/images/projects/fitter-bus.webp)
+{{< /gallery >}}
 
 ## Privacy and architecture
 
