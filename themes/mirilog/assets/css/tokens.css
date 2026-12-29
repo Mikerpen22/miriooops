@@ -99,7 +99,7 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
-  --press: 160ms var(--ease-out);
+  --press: 110ms var(--ease-out);
 }
 
 /* Browsers before light-dark() (Safari 17.5, Chrome 123) get the same values,

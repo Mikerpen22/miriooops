@@ -1,2 +1,9 @@
-<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ partial "image-size.html" .Destination | safeHTMLAttr }}>
-{{- /* */ -}}
+{{- $n := add (.Page.Store.Get "imgCount" | default 0) 1 -}}
+{{- .Page.Store.Set "imgCount" $n -}}
+{{- partial "responsive-image.html" (dict
+  "src" .Destination
+  "alt" .PlainText
+  "title" .Title
+  "eager" (eq $n 1)
+  "zoomable" true
+) -}}

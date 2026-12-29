@@ -1,0 +1,42 @@
+{{- $items := slice -}}
+{{- range (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $headings := slice -}}
+  {{- range findRE `(?s)<h[2-4][^>]*\bid="([^"]+)"[^>]*>(.*?)</h[2-4]>` .Content -}}
+    {{- $id := replaceRE `(?s)^<h[2-4][^>]*\bid="([^"]+)".*` "$1" . -}}
+    {{- $text := replaceRE `(?s)<h[2-4][^>]*>(.*?)</h[2-4]>` "$1" . | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- $headings = $headings | append (dict "t" $text "h" (printf "#%s" $id)) -}}
+  {{- end -}}
+  {{- $desc := or .Description (.Summary | replaceRE `(?s)<h[1-6][^>]*>.*?</h[1-6]>` "" | replaceRE `(?s)<button[^>]*>.*?</button>` "" | plainify | htmlUnescape | strings.TrimSpace | truncate 140) -}}
+  {{- $items = $items | append (dict
+    "k" "post"
+    "t" .Title
+    "u" .RelPermalink
+    "d" $desc
+    "m" (printf "%s · %d min" (.Date.Format "2006-01-02") .ReadingTime)
+    "g" (.Params.tags | default slice)
+    "s" $headings
+  ) -}}
+{{- end -}}
+{{- range (where .Site.RegularPages "Section" "projects").ByWeight -}}
+  {{- $hasBody := gt (len (strings.TrimSpace .RawContent)) 0 -}}
+  {{- $u := cond $hasBody .RelPermalink (or .Params.appStore .Params.website .Params.repo .RelPermalink) -}}
+  {{- $items = $items | append (dict
+    "k" "project"
+    "t" .Title
+    "u" $u
+    "e" (ne $u .RelPermalink)
+    "d" (.Description | default "")
+    "m" (delimit (.Params.stack | default slice) " · ")
+  ) -}}
+{{- end -}}
+{{- range .Site.Taxonomies.tags.ByCount -}}
+  {{- $items = $items | append (dict
+    "k" "tag"
+    "t" (printf "#%s" .Page.LinkTitle)
+    "u" .Page.RelPermalink
+    "d" ""
+    "m" (printf "%d %s" .Count (cond (eq .Count 1) "post" "posts"))
+  ) -}}
+{{- end -}}
+{{- $items = $items | append (dict "k" "page" "t" "About" "u" ("/about/" | relURL) "d" "About Michael Shih" "m" "page") -}}
+{{- $items | jsonify -}}

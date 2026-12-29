@@ -1,11 +1,11 @@
 .intro {
-  max-width: 29rem;
+  max-width: 34rem;
   margin: var(--space-6) 0 var(--space-7);
   color: var(--text-2);
   font-size: var(--fs-body);
   font-weight: var(--weight-text);
   line-height: 1.5;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .intro strong {
@@ -127,46 +127,39 @@
   margin-top: 2px;
 }
 
-.project-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+/* Alpha-aware silhouette edge so dark squircle icons stay crisp on dark canvas. */
+:root[data-theme="dark"] .project-item-icon {
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--text) 32%, transparent));
 }
 
-.project-header-icon {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-}
-
-.project-links {
-  margin: var(--space-2) 0 0;
-  color: var(--text-2);
-  font-size: var(--fs-meta);
-}
-
-.project-links a {
-  color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
+/* Aligned grid keeps rows fixed across font swap (0 CLS on phones) and scans cleanly. */
 .tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-1) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.tag-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .tag-list a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding-block: var(--space-2);
   text-decoration: none;
 }
 
 .tag-count {
-  margin-left: var(--space-2);
+  flex-shrink: 0;
   color: var(--text-2);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;

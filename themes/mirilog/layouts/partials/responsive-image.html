@@ -1,0 +1,103 @@
+{{- /* Build-time responsive WebP image pipeline.
+       Accepts a dict:
+         src       (required) image path or URL
+         alt       (optional) alt text
+         title     (optional) title attribute
+         class     (optional) CSS class on <img>
+         style     (optional) inline CSS on <img>
+         sizes     (optional) sizes attribute
+         widths    (optional) slice of target widths (default: 680, 1360)
+         fitSquare (optional) bool: fit into WxW square (for icons)
+         width     (optional) explicit HTML width attribute override
+         height    (optional) explicit HTML height attribute override
+         eager     (optional) bool: skip loading="lazy"
+         zoomable  (optional) bool: allow click-to-zoom lightbox
+*/ -}}
+{{- $src := .src -}}
+{{- $alt := .alt | default "" -}}
+{{- $title := .title | default "" -}}
+{{- $class := .class | default "" -}}
+{{- $style := .style | default "" -}}
+{{- $sizes := .sizes | default "(min-width: 712px) 672px, calc(100vw - 40px)" -}}
+{{- $widths := .widths | default (slice 680 1360) -}}
+{{- $fitSquare := .fitSquare | default false -}}
+{{- $eager := .eager | default false -}}
+{{- $zoomable := .zoomable | default false -}}
+
+{{- $clean := replace (strings.TrimPrefix "/" $src) "%20" " " -}}
+{{- $res := "" -}}
+{{- if not (or (strings.HasPrefix $src "http://") (strings.HasPrefix $src "https://") (strings.HasPrefix $src "data:")) -}}
+  {{- $res = resources.Get $clean -}}
+{{- end -}}
+
+{{- $processable := false -}}
+{{- if $res -}}
+  {{- $sub := lower $res.MediaType.SubType -}}
+  {{- if in (slice "png" "jpeg" "jpg" "gif" "webp") $sub -}}
+    {{- $processable = true -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $processable -}}
+  {{- $origW := $res.Width -}}
+  {{- $origH := $res.Height -}}
+  {{- $origBytes := len $res.Content -}}
+  {{- $srcsetParts := slice -}}
+  {{- $seen := slice -}}
+  {{- $seenUrls := slice -}}
+  {{- $fallbackImg := "" -}}
+  {{- range $w := $widths -}}
+    {{- $target := cond (lt $origW $w) $origW $w -}}
+    {{- if not (in $seen $target) -}}
+      {{- $seen = $seen | append $target -}}
+      {{- $img := "" -}}
+      {{- if $fitSquare -}}
+        {{- $img = $res.Fit (printf "%dx%d webp q85" $target $target) -}}
+      {{- else -}}
+        {{- $img = $res.Resize (printf "%dx webp q82" $target) -}}
+      {{- end -}}
+      {{- /* Keep original if re-encoding an already tiny indexed PNG/WebP made it larger. */ -}}
+      {{- if and (not $fitSquare) (ge (len $img.Content) $origBytes) -}}
+        {{- $img = $res -}}
+      {{- end -}}
+      {{- if not (in $seenUrls $img.RelPermalink) -}}
+        {{- $seenUrls = $seenUrls | append $img.RelPermalink -}}
+        {{- $srcsetParts = $srcsetParts | append (printf "%s %dw" $img.RelPermalink $img.Width) -}}
+      {{- end -}}
+      {{- $fallbackImg = $img -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $zoomSrc := "" -}}
+  {{- if $zoomable -}}
+    {{- $maxW := cond (gt $origW 1920) 1920 $origW -}}
+    {{- $zoomImg := $res.Resize (printf "%dx webp q86" $maxW) -}}
+    {{- if ge (len $zoomImg.Content) $origBytes -}}
+      {{- $zoomImg = $res -}}
+    {{- end -}}
+    {{- $zoomSrc = $zoomImg.RelPermalink -}}
+  {{- end -}}
+  {{- $attrW := .width | default $origW -}}
+  {{- $attrH := .height | default $origH -}}
+<img
+  src="{{ $fallbackImg.RelPermalink }}"
+  {{- if gt (len $srcsetParts) 1 }} srcset="{{ delimit $srcsetParts ", " }}" sizes="{{ $sizes }}"{{ end }}
+  alt="{{ $alt }}"
+  {{- with $title }} title="{{ . }}"{{ end }}
+  {{- with $class }} class="{{ . }}"{{ end }}
+  {{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+  {{- if not (in $style "height") }} width="{{ $attrW }}" height="{{ $attrH }}"{{ end }}
+  {{- if not $eager }} loading="lazy"{{ end }}
+  decoding="async"
+  {{- with $zoomSrc }} data-zoom="{{ . }}"{{ end }}>
+{{- else -}}
+<img
+  src="{{ $src | safeURL }}"
+  alt="{{ $alt }}"
+  {{- with $title }} title="{{ . }}"{{ end }}
+  {{- with $class }} class="{{ . }}"{{ end }}
+  {{- with $style }} style="{{ . | safeCSS }}"{{ end }}
+  {{- if and .width .height }} width="{{ .width }}" height="{{ .height }}"{{ else if not (in $style "height") }}{{ partial "image-size.html" $src | safeHTMLAttr }}{{ end }}
+  {{- if not $eager }} loading="lazy"{{ end }}
+  decoding="async"
+  {{- if $zoomable }} data-zoom="{{ $src | safeURL }}"{{ end }}>
+{{- end -}}

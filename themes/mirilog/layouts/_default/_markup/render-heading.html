@@ -1,0 +1,8 @@
+{{- /* Build-time deep-link anchor on article headings.
+       The # glyph is drawn via CSS ::before so plain-text extraction stays clean. */ -}}
+<h{{ .Level }} id="{{ .Anchor | safeURL }}"{{ range $k, $v := .Attributes }}{{ if and $v (ne $k "id") }}{{ printf ` %s="%s"` $k ($v | htmlEscape) | safeHTMLAttr }}{{ end }}{{ end }}>
+  {{- .Text -}}
+  {{- if and (ge .Level 2) (le .Level 4) -}}
+  <a class="heading-anchor" href="#{{ .Anchor | safeURL }}" aria-label="Copy link to {{ .PlainText }}"></a>
+  {{- end -}}
+</h{{ .Level }}>

@@ -25,7 +25,7 @@
       {{ end }}
     </div>
     {{ with .Params.icon }}
-    <img class="project-item-icon" src="{{ . | relURL }}" alt="" width="56" height="56" decoding="async">
+    {{ partial "responsive-image.html" (dict "src" . "alt" "" "class" "project-item-icon" "widths" (slice 112 168) "sizes" "56px" "fitSquare" true "width" 56 "height" 56 "eager" true) }}
     {{ end }}
   </li>
   {{ end }}

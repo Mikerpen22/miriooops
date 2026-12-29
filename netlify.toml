@@ -1,6 +1,6 @@
 [build.environment]
   GO_VERSION = "1.24.2"
-  HUGO_VERSION = "0.148.0"
+  HUGO_VERSION = "0.173.2"
   NODE_VERSION = "22"
   TZ = "America/Los_Angeles"
 
@@ -8,11 +8,42 @@
   publish = "public"
   command = "hugo --gc --minify"
 
-# Netlify re-checks every file on every page by default, and that wait held up
-# each page change. The CSS name changes with its content. The font names don't,
-# so rename a font file when you replace it.
+# Baseline security headers across the site.
 [[headers]]
-  for = "/css/*"
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Early Hints (HTTP 103) font preload scoped to HTML routes only.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Link = "</fonts/geist.woff2>; rel=preload; as=font; type=font/woff2; crossorigin"
+
+[[headers]]
+  for = "/posts/*"
+  [headers.values]
+    Link = "</fonts/geist.woff2>; rel=preload; as=font; type=font/woff2; crossorigin"
+
+[[headers]]
+  for = "/projects/*"
+  [headers.values]
+    Link = "</fonts/geist.woff2>; rel=preload; as=font; type=font/woff2; crossorigin"
+
+[[headers]]
+  for = "/tags/*"
+  [headers.values]
+    Link = "</fonts/geist.woff2>; rel=preload; as=font; type=font/woff2; crossorigin"
+
+[[headers]]
+  for = "/about/*"
+  [headers.values]
+    Link = "</fonts/geist.woff2>; rel=preload; as=font; type=font/woff2; crossorigin"
+
+# Fingerprinted scripts, fonts, and Hugo-processed images are immutable.
+[[headers]]
+  for = "/js/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
@@ -20,3 +51,19 @@
   for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*_hu_*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/projects/*_hu_*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Unhashed static media (MP4s, posters, fallback originals) cache warmly without 1-year lock-in.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"

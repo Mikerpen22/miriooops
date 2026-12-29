@@ -1,10 +1,15 @@
-/* The @view-transition opt-in lives inline in partials/head.html:
-   the minifier drops unknown at-rules from bundled CSS. */
+/* The @view-transition and @property rules live inline in partials/head.html
+   before the minified CSS so the minifier never drops them. */
 
 @keyframes page-in {
   from {
     opacity: 0;
   }
+}
+
+/* Never lock out clicks or scrolling during cross-document or theme transitions. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* Keep text stationary while the new page fades in. */
@@ -17,7 +22,6 @@
   mix-blend-mode: normal;
 }
 
-/* The page takes no clicks until the last group finishes. */
 ::view-transition-group(*) {
   animation-duration: 200ms;
 }
@@ -35,13 +39,26 @@
 /* In flight the pill paints above the header snapshot; blending keeps the
    link labels readable through it instead of covered by it. */
 ::view-transition-group(nav-pill) {
-  animation-duration: 250ms;
+  animation-duration: 240ms;
   animation-timing-function: var(--ease-glide);
   mix-blend-mode: darken;
 }
 
 :root[data-theme="dark"]::view-transition-group(nav-pill) {
   mix-blend-mode: lighten;
+}
+
+/* Signature radial theme reveal: everything joins one root snapshot so the
+   expanding circle sweeps cleanly across the header and page together. */
+html.theme-switching .site-header,
+html.theme-switching .nav-pill {
+  view-transition-name: none;
+}
+
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* ── Reading progress ────────────────────────── */
@@ -77,21 +94,36 @@
 
 @media (prefers-reduced-motion: reduce) {
   .icon-button:active:not(:focus-visible),
-  .code-copy:active:not(:focus-visible) {
+  .code-copy:active:not(:focus-visible),
+  .video-toggle:active:not(:focus-visible),
+  .lightbox-close:active:not(:focus-visible) {
     transform: none;
   }
 
   .bar-start > *,
   .theme-toggle:not(:focus-visible) svg,
-  .toc-indicator {
+  .toc-indicator,
+  .toc-mobile-chevron,
+  .fn-popover,
+  .cc-icon,
+  .video-toggle svg {
     transition-property: opacity;
   }
 
   .site-header[data-docked] .site-name,
   .bar-title,
+  .fn-popover,
+  .cc-check,
+  .code-copy[data-copied] .cc-copy,
+  .video-toggle .v-play,
+  .media-video[data-paused] .v-pause,
   :root[data-theme="dark"] .icon-moon,
   :root:not([data-theme="dark"]) .icon-sun {
     transform: none;
+  }
+
+  .cmd-dialog[open]:not([data-instant]) {
+    animation-name: page-in;
   }
 
   ::view-transition-group(*),

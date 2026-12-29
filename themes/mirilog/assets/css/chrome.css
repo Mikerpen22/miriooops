@@ -26,8 +26,8 @@
   }
 }
 
-/* The name never shrinks under its own text; when name and nav cannot share
-   a row (narrow phones, large text), the nav wraps to a second row. */
+/* The name never shrinks under its own text; on phones, name + icon actions
+   share row 1 and the section links get a full-width row 2 underneath. */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -45,6 +45,7 @@
 .bar-start {
   display: grid;
   flex: 1 1 0%;
+  min-width: 0;
 }
 
 .bar-start > * {
@@ -131,6 +132,12 @@
   view-transition-name: nav-pill;
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  margin-left: calc(-1 * var(--space-2));
+}
+
 .icon-button {
   display: grid;
   place-items: center;
@@ -145,17 +152,8 @@
   transition: transform var(--press);
 }
 
-.site-nav .icon-button {
-  padding: 0;
-}
-
-.nav-actions {
-  display: flex;
-  margin-left: var(--space-2);
-}
-
 .icon-button:active:not(:focus-visible) {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .theme-toggle svg {
@@ -172,6 +170,142 @@
 :root:not([data-theme="dark"]) .icon-sun {
   opacity: 0;
   transform: rotate(-30deg) scale(0.9);
+}
+
+/* ── Command Palette (⌘K) ────────────────────── */
+.cmd-dialog {
+  width: min(34rem, calc(100vw - 2 * var(--space-3)));
+  max-width: none;
+  margin: min(14vh, 7rem) auto auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 24px 64px -16px color-mix(in srgb, #000 28%, transparent);
+  overflow: hidden;
+}
+
+.cmd-dialog::backdrop {
+  background: color-mix(in srgb, #000 42%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cmd-dialog::backdrop {
+    background: color-mix(in srgb, #000 65%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.cmd-dialog[open]:not([data-instant]) {
+  animation: cmd-in 150ms var(--ease-out) both;
+}
+
+.cmd-dialog[open]:not([data-instant])::backdrop {
+  animation: page-in 150ms ease both;
+}
+
+@keyframes cmd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.cmd-search-icon {
+  flex-shrink: 0;
+  color: var(--text-2);
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  outline: none;
+}
+
+.cmd-input::placeholder {
+  color: var(--text-2);
+}
+
+.cmd-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cmd-esc {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.cmd-results {
+  max-height: min(55vh, 22rem);
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.cmd-item[aria-selected="true"] {
+  background: var(--fill);
+}
+
+.cmd-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+  font-weight: var(--weight-strong);
+}
+
+.cmd-meta {
+  flex-shrink: 0;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmd-empty {
+  padding: var(--space-5) var(--space-3);
+  color: var(--text-2);
+  font-size: var(--fs-meta);
+  text-align: center;
 }
 
 .site-footer {
@@ -204,20 +338,27 @@
   }
 }
 
-/* Phones: wrap cleanly onto a balanced two-row bar with nav links flush left
-   under the site name and icon buttons pushed to the trailing edge. */
+/* Phones: name + action buttons on row 1, section links cleanly flush-left on row 2. */
 @media (max-width: 600px) {
   .bar {
     row-gap: var(--space-1);
+    padding-block: var(--space-2);
   }
 
-  .site-nav {
-    flex: 1 0 100%;
-    margin-left: -12px;
+  .bar-start {
+    order: 1;
   }
 
   .nav-actions {
-    margin-left: auto;
+    order: 2;
+    margin-left: 0;
+    margin-right: -6px;
+  }
+
+  .site-nav {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: -12px;
   }
 }
 
@@ -227,10 +368,10 @@
   }
 
   .site-nav {
-    margin-left: -6px;
+    margin-left: -8px;
   }
 
   .site-nav a {
-    padding-inline: 6px;
+    padding-inline: 8px;
   }
 }

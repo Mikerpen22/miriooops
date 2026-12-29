@@ -10,51 +10,24 @@
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
-  <script>
-  (() => {
-    // iOS Safari applies :active only when something listens for touches.
-    document.addEventListener('touchstart', () => {}, { passive: true });
 
-    const root = document.documentElement;
-    const toggle = document.querySelector('.theme-toggle');
-    toggle.setAttribute('aria-pressed', root.dataset.theme === 'dark');
-    toggle.onclick = () => {
-      const dark = root.dataset.theme !== 'dark';
-      setTheme(dark ? 'dark' : 'light');
-      toggle.setAttribute('aria-pressed', dark);
-      try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-      // iOS Safari colors its status bar from this header, but never looks again
-      // while the header is blurred. Two frames without the blur are enough.
-      header.style.backdropFilter = 'none';
-      requestAnimationFrame(() => requestAnimationFrame(() => { header.style.backdropFilter = ''; }));
-    };
+  <dialog class="cmd-dialog" aria-label="Search site" data-index="{{ "index.json" | relURL }}">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+        <input class="cmd-input" type="text" inputmode="search" placeholder="Search posts, projects, tags…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cmd-results">
+        <button type="button" class="cmd-esc" aria-label="Close search">esc</button>
+      </div>
+      <ul class="cmd-results" id="cmd-results" role="listbox"></ul>
+      <div class="cmd-empty" hidden>No matching results.</div>
+    </div>
+  </dialog>
 
-    const header = document.querySelector('.site-header');
-    {{ if and .IsPage (eq .Section "posts") }}
-    const title = header.querySelector('.bar-title');
-    const name = header.querySelector('.site-name');
-    title.onclick = () => {
-      name.inert = false;
-      name.focus({ preventScroll: true });
-      scrollTo({ top: 0 });
-    };
-    let observer;
-    {{ end }}
-    // Wrapped navigation changes both the anchor offset and the docking threshold.
-    new ResizeObserver(([entry]) => {
-      const height = entry.target.offsetHeight;
-      root.style.scrollPaddingTop = 'calc(' + height + 'px + var(--space-3))';
-      {{ if and .IsPage (eq .Section "posts") }}
-      observer?.disconnect();
-      observer = new IntersectionObserver(entries => {
-        title.inert = entries.at(-1).isIntersecting;
-        name.inert = !title.inert;
-        header.toggleAttribute('data-docked', name.inert);
-      }, { rootMargin: '-' + height + 'px 0px 0px 0px' });
-      observer.observe(document.querySelector('.post-title'));
-      {{ end }}
-    }).observe(header.querySelector('.bar'));
-  })();
-  </script>
+  {{- $siteJs := resources.Get "js/site.js" | js.Build (dict "minify" true "targetPath" "js/site.js") | resources.Fingerprint -}}
+  <script src="{{ $siteJs.RelPermalink }}" defer></script>
+  {{- if .IsPage -}}
+  {{- $articleJs := resources.Get "js/article.js" | js.Build (dict "minify" true "targetPath" "js/article.js") | resources.Fingerprint -}}
+  <script src="{{ $articleJs.RelPermalink }}" defer></script>
+  {{- end -}}
 </body>
 </html>

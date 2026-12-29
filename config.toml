@@ -1,6 +1,6 @@
 baseURL = "https://mirilog.netlify.app/"
 title = "MiriLog"
-languageCode = "en-us"
+locale = "en-us"
 theme = "mirilog"
 capitalizeListTitles = false
 rssLimit = 20
@@ -22,6 +22,17 @@ enableEmoji = true
 
 # Top-level keys must stay above the first [table]: TOML files every key after
 # a table header into that table, where Hugo silently ignores it.
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static/images"
+    target = "assets/images"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+
 [pagination]
   pagerSize = 20
 
@@ -112,5 +123,11 @@ enableEmoji = true
   isPlainText = true
   notAlternative = true
 
+[outputFormats.SEARCH]
+  mediaType = "application/json"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = true
+
 [outputs]
-  home = ["HTML", "RSS", "LLMS", "LLMSFULL", "ROBOTS"]
+  home = ["HTML", "RSS", "LLMS", "LLMSFULL", "SEARCH", "ROBOTS"]

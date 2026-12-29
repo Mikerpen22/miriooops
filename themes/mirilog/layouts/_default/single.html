@@ -21,6 +21,33 @@
   </header>
 
   {{ partial "article-body.html" . }}
+
+  {{ if $isPost }}
+    {{ $posts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
+    {{ $newer := "" }}{{ $older := "" }}
+    {{ range $i, $p := $posts }}
+      {{ if eq $p.RelPermalink $.RelPermalink }}
+        {{ if gt $i 0 }}{{ $newer = index $posts (sub $i 1) }}{{ end }}
+        {{ if lt (add $i 1) (len $posts) }}{{ $older = index $posts (add $i 1) }}{{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if or $newer $older }}
+    <nav class="post-nav" aria-label="Adjacent posts">
+      {{ with $newer }}
+      <a class="post-nav-link post-nav-newer" href="{{ .RelPermalink }}">
+        <span class="post-nav-dir">&larr; Newer</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{ end }}
+      {{ with $older }}
+      <a class="post-nav-link post-nav-older" href="{{ .RelPermalink }}">
+        <span class="post-nav-dir">Older &rarr;</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{ end }}
+    </nav>
+    {{ end }}
+  {{ end }}
 </article>
 
 {{ end }}

@@ -1,0 +1,30 @@
+{{- /* Static build-time scroll wrapper for GFM tables with unique landmark labels. */ -}}
+{{- $n := add (.Page.Store.Get "tableCount" | default 0) 1 -}}
+{{- .Page.Store.Set "tableCount" $n -}}
+<div class="table-scroll" role="region" aria-label="Table {{ $n }}, scroll horizontally if needed" tabindex="0">
+  <table
+    {{- range $k, $v := .Attributes }}
+      {{- if $v }}
+        {{- printf ` %s="%s"` $k ($v | htmlEscape) | safeHTMLAttr }}
+      {{- end }}
+    {{- end }}>
+    <thead>
+      {{- range .THead }}
+      <tr>
+        {{- range . }}
+        <th{{ with .Alignment }} style="text-align:{{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    <tbody>
+      {{- range .TBody }}
+      <tr>
+        {{- range . }}
+        <td{{ with .Alignment }} style="text-align:{{ . }}"{{ end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+  </table>
+</div>

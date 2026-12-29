@@ -1,3 +1,13 @@
-<video autoplay loop muted playsinline preload="metadata"{{ with .Get "class" }} class="{{ . }}"{{ end }}{{ with .Get "poster" }} poster="{{ . | relURL }}"{{ partial "image-size.html" . | safeHTMLAttr }}{{ end }}{{ with .Get "label" }} aria-label="{{ . }}"{{ end }}>
-  <source src="{{ .Get "src" | relURL }}" type="video/mp4">
-</video>
+{{- $poster := .Get "poster" -}}
+{{- $label := .Get "label" | default "Demo video" -}}
+{{- $class := .Get "class" | default "" -}}
+{{- /* Keep preload="metadata" when a video has no poster so it shows its first frame and dimensions. */ -}}
+<figure class="media-video{{ with $class }} {{ . }}{{ end }}">
+  <video loop muted playsinline preload="{{ cond (ne $poster "") "none" "metadata" }}" data-autoplay{{ with $class }} class="{{ . }}"{{ end }}{{ with $poster }} poster="{{ . | relURL }}"{{ partial "image-size.html" . | safeHTMLAttr }}{{ end }} aria-label="{{ $label }}">
+    <source src="{{ .Get "src" | relURL }}" type="video/mp4">
+  </video>
+  <button type="button" class="video-toggle" aria-label="Pause video">
+    <svg class="v-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+    <svg class="v-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+  </button>
+</figure>

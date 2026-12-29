@@ -1,0 +1,4 @@
+{{- /* Static build-time wrapper for fenced code blocks: zero layout-shifting
+       DOM reparenting on load, while keeping .Summary and RSS free of UI button text. */ -}}
+{{- $result := transform.HighlightCodeBlock . -}}
+<div class="code-block">{{ $result.Wrapped }}</div>

@@ -4,7 +4,7 @@
   <header class="post-header project-header">
     <div class="project-title-row">
       {{ with .Params.icon }}
-      <img class="project-header-icon" src="{{ . | relURL }}" alt="" width="56" height="56" decoding="async">
+      {{ partial "responsive-image.html" (dict "src" . "alt" "" "class" "project-header-icon" "widths" (slice 112 168) "sizes" "56px" "fitSquare" true "width" 56 "height" 56 "eager" true) }}
       {{ end }}
       <h1 class="post-title">{{ .Title }}</h1>
     </div>

@@ -34,7 +34,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a">
 
-{{/* Theme detection (anti-FOUC). The toggle in baseof.html calls setTheme too. */}}
+{{/* Theme detection (anti-FOUC) + prerender/bfcache sync so switching themes never flashes. */}}
 <script>
 (function(){
   var bars = document.querySelectorAll('meta[name="theme-color"]');
@@ -43,28 +43,37 @@
     document.documentElement.setAttribute('data-theme', t);
     document.querySelector('meta[name="color-scheme"]').content = t;
     bars.forEach(function (bar) { bar.content = colors[t]; });
+    var btn = document.querySelector('.theme-toggle');
+    if (btn) btn.setAttribute('aria-pressed', String(t === 'dark'));
   };
-  var t;
-  try { t = localStorage.getItem('theme'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
-  setTheme(t);
+  window.syncTheme = function () {
+    var t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+    setTheme(t);
+  };
+  syncTheme();
+  document.addEventListener('prerenderingchange', syncTheme);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) syncTheme(); });
 })();
 </script>
 
-<link rel="preload" href="{{ "fonts/geist.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/geist.woff2" | relURL }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
 
-{{/* CSS via Hugo Pipes */}}
+{{/* Per-page CSS tree-shaking: feed pages skip prose.css, article pages skip feed.css.
+     Inlined directly so cold loads have zero render-blocking network requests. */}}
+{{ $bundle := cond .IsPage "css/article.css" "css/feed.css" }}
+{{ $names := cond .IsPage (slice "tokens" "base" "chrome" "prose" "motion") (slice "tokens" "base" "chrome" "feed" "motion") }}
 {{ $sheets := slice }}
-{{ range slice "tokens" "base" "chrome" "feed" "prose" "motion" }}
+{{ range $names }}
   {{ $sheets = $sheets | append (resources.Get (printf "css/%s.css" .)) }}
 {{ end }}
-{{ $css := $sheets | resources.Concat "css/site.css" | resources.Minify | resources.Fingerprint }}
-<link rel="stylesheet" href="{{ $css.Permalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-{{/* Inline: Hugo's CSS minifier strips the @view-transition at-rule from bundled files */}}
-<style>@view-transition { navigation: auto; }</style>
+{{ $css := $sheets | resources.Concat $bundle | resources.Minify }}
+<style>@view-transition{navigation:auto}{{ if .IsPage }}@property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}{{ end }}{{ $css.Content | safeCSS }}</style>
 
-{{/* Fetch a section as soon as its link is pointed at, so the nav pill moves on the click. */}}
-<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".site-header a:not([target])"},"eagerness":"eager"}]}</script>
+{{/* Eagerly prefetch top-level header sections (instant nav pill on click),
+     and prerender any internal link on hover (moderate) with pointerdown prefetch fallback. */}}
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[target],[download],[href^='#']"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"selector_matches":".site-header a:not([target])"},"eagerness":"eager"},{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[target],[download],[href^='#']"}}]},"eagerness":"conservative"}]}</script>
 
 {{/* RSS */}}
 {{ range .AlternativeOutputFormats }}

@@ -1,3 +1,8 @@
-{{ if .Get "src" }}
-<img src="{{ .Get "src" | safeURL }}" {{ with .Get "alt" }} alt="{{ . | plainify }}" {{ end }} {{ with .Get "style" }} style="{{ . | safeCSS }}" {{ end }}{{ if not (in (.Get "style") "height") }}{{ partial "image-size.html" (.Get "src") | safeHTMLAttr }}{{ end }} />
-{{ end }}
+{{- with .Get "src" -}}
+{{- partial "responsive-image.html" (dict
+  "src" .
+  "alt" (($.Get "alt" | default "") | plainify)
+  "style" ($.Get "style" | default "")
+  "zoomable" true
+) -}}
+{{- end -}}

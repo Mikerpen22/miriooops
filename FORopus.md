@@ -397,3 +397,89 @@ stylesheet, so they described a page with no styles and no pill.
 for several phone pages. Chrome had marked those shifts as "after input" and
 left them out. The raw list told the real story, including one page, `/tags/`
 on a phone, that still re-wraps once.
+
+## Fifth pass: empirical performance, navigation, and reader craft
+
+Pass 4 hardened the site; Pass 5 profiled it on throttled Slow 4G (`1.6 Mbps`,
+`150ms` RTT, `4x` CPU) and rebuilt the real bottlenecks empirically against a
+strictly counterbalanced (`AB`/`BA`) baseline.
+
+**Build-time responsive WebP pipeline.** Mounting `static/images` into
+`assets/images` in `config.toml` lets `partials/responsive-image.html` resize
+and encode active content images to fingerprinted WebP at build time (`680w`
+and `1360w` for prose, `112w`/`168w` for 56px project icons), while falling
+back to the original file whenever WebP is larger (such as flat-color indexed
+PNGs like `service-mesh.png`). On the Istio post, full-scrolled image payload
+dropped from **1.93 MB to 98.8 KB** (**19.5× smaller**), and cold mobile load
+dropped from **9.91 s to 771 ms** (**12.8× faster**). Project icons shrank from
+46–62 KB raw PNGs to 2.2–3.6 KB WebP.
+
+**Zero render-blocking CSS + cached `defer` JS.** Instead of forcing a second
+serial round-trip for an external stylesheet before first paint, `head.html`
+tree-shakes CSS per page kind (feed pages drop `prose.css`, article pages drop
+`feed.css`) and inlines it directly into `<style>`. Meanwhile, site and article
+scripts moved into `assets/js/` (`site.js`, `article.js` importing `video.js`,
+`copy.js`, `footnotes.js`, `lightbox.js`, `toc.js`), compiled by Hugo's
+built-in esbuild (`js.Build`), fingerprinted, and loaded as `defer` immutable
+assets. Cold mobile FCP/LCP dropped 32–43% across every route (500–596 ms →
+308–372 ms) with `0` render-blocking requests, while an 8-page warm reading
+session transfers **207 KB vs 783 KB** (**3.8× smaller**).
+
+**Build-time render hooks and zero-reflow scroll.** Goldmark render hooks
+(`render-table.html`, `render-codeblock.html`, `render-heading.html`) emit
+`.table-scroll` (with unique numbered landmarks), `.code-block`, and heading
+anchors statically at build time. The TOC scroll spy (`js/toc.js`) precomputes
+all heading and link geometry inside a rAF-throttled `ResizeObserver`, so
+scrolling performs zero DOM layout reads. Demo videos (`js/video.js`) load on
+demand when poster-backed, play only while intersecting the viewport, and
+expose a quiet play/pause toggle (hidden under reduced motion where native
+controls appear).
+
+**Reader UX without slop.**
+- **Command palette (`⌘K` / `/`):** native `<dialog>` backed by a 1.8 KB Brotli
+  build-time `index.json` covering posts, projects, tags, and section headings.
+  Opens in 0 ms via keyboard shortcut; retryable fetch; CJK IME-safe.
+- **Inline footnote previews (`js/footnotes.js`):** hover or tap any footnote
+  superscript to read the note and click citations in place without losing your
+  scroll position; clears the sticky header and supports keyboard Tab/Escape.
+- **FLIP image zoom lightbox (`js/lightbox.js`):** clicking or pressing Enter on
+  any diagram animates smoothly from its on-screen rectangle using the already
+  decoded image first, then seamlessly upgrades to high-res WebP after decode.
+- **Mobile TOC, adjacent post navigation, and Craft details:** quiet "On this
+  page" disclosure on `<75em` viewports, chronological Newer/Older post links,
+  zero-CLS CSS Grid on `/tags/` (raw CLS `0.03464 → 0.00003`, **1,155× less
+  shift**), two-edge scroll fades on both tables and code blocks, faint inset
+  image outlines, dark-mode squircle silhouette edges, hanging blockquote
+  punctuation, and a non-blocking, interruptible 260 ms radial theme reveal.
+
+### Lessons from the fifth pass
+
+**Never put UI buttons inside Markdown render hooks.** Putting `<button>copy</button>`
+inside `render-codeblock.html` polluted `.Summary` (`export GOPATH=... copy`),
+search descriptions, and RSS feeds. Keeping `.code-block` static in the render
+hook and mounting the `position: absolute` copy button in `copy.js` gives zero
+layout shift AND spotless excerpts and RSS.
+
+**`<input type="search">` swallows the first `Escape` in Chromium.** Inside a
+`<dialog>`, pressing `Escape` while a search input has text clears the input
+instead of closing the dialog. Using `type="text" inputmode="search"` makes one
+`Escape` always close the modal.
+
+**Never mark unhashed paths `immutable`.** Putting `max-age=31536000, immutable`
+on `/images/*` would lock returning readers into stale MP4s, posters, and
+unprocessed PNGs for a year. Only Hugo's fingerprinted `*_hu_*` derivatives get
+`immutable`; unhashed static media uses `max-age=3600, stale-while-revalidate=86400`.
+
+**An empty `<img alt="">` inside a closed `<dialog>` is a broken image.**
+`img.complete && img.naturalWidth === 0` fires on an `<img>` with no `src`.
+Creating the lightbox `<img>` lazily on first open keeps zero broken images on
+initial load—and seeding it with `srcImg.currentSrc` at the target aspect ratio
+before swapping in the high-res `data-zoom` file prevents both blank-box FLIP
+aborts on mobile and +90% layout pops on desktop.
+
+**DevTools disables Chromium `prerender`.** Any Playwright or CDP session
+triggers `PrerenderingDisabledByDevTools`, silently downgrading `prerender`
+rules to `navigational-prefetch`. Measure both hover and zero-hover navigation
+honestly, keep `prefetch` `"eager"` on `.site-header` so the nav pill moves
+immediately, and keep `prerender` `"moderate"` across internal links for real
+visitors.
