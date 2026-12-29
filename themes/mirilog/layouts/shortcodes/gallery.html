@@ -1,0 +1,9 @@
+{{- $cols := .Get "cols" | default "3" -}}
+<figure class="media-gallery"{{ if ne $cols "1" }} style="--gallery-cols: {{ $cols }}"{{ end }}>
+  <div class="media-gallery-grid{{ if eq $cols "1" }} is-single{{ end }}">
+    {{- .Inner | .Page.RenderString -}}
+  </div>
+  {{- with .Get "caption" }}
+  <figcaption class="media-caption">{{ . }}</figcaption>
+  {{- end }}
+</figure>
